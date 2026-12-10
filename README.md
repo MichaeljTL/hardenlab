@@ -23,6 +23,7 @@ Trabajo Final de *Tópicos en Ciberseguridad*, UNSA, Escuela Profesional de Cien
 - [Enunciado](docs/Trabajo-Final-ALT.md)
 - [Contratos entre módulos y etapas](docs/CONTRATOS.md)
 - [Plan de issues](docs/PLAN-ISSUES.md)
+- [Entorno Kali y versiones de referencia](docs/ENTORNO.md)
 
 ## Regla de análisis a ciegas (caja gris)
 
