@@ -1,5 +1,5 @@
 # Makefile de HardenLab (contrato C5).
-# Objetivos del issue #2: L0, test, headers, doctor y clean. L1–L5 y dist llegan con #10–#13.
+# Objetivos: L0, keygen, test, headers, doctor y clean. L1–L5 y dist llegan con #10–#13.
 
 CC = gcc
 
@@ -31,13 +31,20 @@ DOCTOR_PKGS := gcc:gcc clang:clang make:make pkg-config:pkg-config libsodium-dev
                gdb:gdb gef:gef strace:strace ltrace:ltrace binutils:readelf file:file \
                binwalk:binwalk pandoc:pandoc
 
-.PHONY: L0 test headers doctor clean
+.PHONY: L0 keygen test headers doctor clean
 
 L0: build/L0/secvault
 
 build/L0/secvault: $(SRC) $(DEPS)
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS_C1) $(L0_FLAGS) $(SODIUM_CFLAGS) -Isrc $(SRC) -o $@ $(SODIUM_LIBS)
+
+# Generador de claves de licencia (#7): se compila aparte, no forma parte de secvault.
+keygen: build/keygen
+
+build/keygen: tools/keygen.c
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS_C1) -O2 $(SODIUM_CFLAGS) $< -o $@ $(SODIUM_LIBS)
 
 # Cada header debe compilar solo, incluido en un .c vacío (#2).
 headers:
@@ -54,13 +61,19 @@ $(TEST_DIR)/obj/%.o: src/%.c $(DEPS)
 $(TEST_DIR)/secvault: $(TEST_OBJ)
 	$(CC) $(TEST_FLAGS) $^ -o $@ $(SODIUM_LIBS)
 
-# -lutil: forkpty, para probar la lectura desde un TTY (#3).
-$(TEST_DIR)/test_%: tests/unit/test_%.c tests/sv_test.h $(TEST_LIB_OBJ)
-	$(CC) $(CFLAGS_C1) $(TEST_FLAGS) $(SODIUM_CFLAGS) -Isrc -Itests $< $(TEST_LIB_OBJ) \
-	    -o $@ $(SODIUM_LIBS) -lutil
+$(TEST_DIR)/keygen: tools/keygen.c
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS_C1) $(TEST_FLAGS) $(SODIUM_CFLAGS) $< -o $@ $(SODIUM_LIBS)
 
-test: headers $(TEST_DIR)/secvault $(TEST_BINS)
+# -lutil: forkpty, para probar la lectura desde un TTY (#3).
+# SV_TEST_KEYS: claves de keygen que usa la prueba de licencia (#7).
+$(TEST_DIR)/test_%: tests/unit/test_%.c tests/sv_test.h $(TEST_LIB_OBJ)
+	$(CC) $(CFLAGS_C1) $(TEST_FLAGS) $(SODIUM_CFLAGS) -Isrc -Itests \
+	    -DSV_TEST_KEYS='"$(TEST_DIR)/keys.txt"' $< $(TEST_LIB_OBJ) -o $@ $(SODIUM_LIBS) -lutil
+
+test: headers $(TEST_DIR)/secvault $(TEST_DIR)/keygen $(TEST_BINS)
 	@find $(TEST_DIR) -name '*.gcda' -delete
+	@$(TEST_DIR)/keygen 100 > $(TEST_DIR)/keys.txt
 	@set -e; for t in $(TEST_BINS); do $$t; done
 	@test "$$($(TEST_DIR)/secvault --version)" = "secvault 1.0"
 	@if [ -f tests/cli_test.sh ]; then sh tests/cli_test.sh $(TEST_DIR)/secvault; fi
