@@ -1,0 +1,4 @@
+# Fin de línea LF en todo el repo: los scripts y el Makefile se ejecutan en Kali
+* text=auto eol=lf
+*.pdf binary
+*.png binary

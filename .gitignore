@@ -1,0 +1,24 @@
+# Binarios y artefactos de build
+build/
+dist/
+*.o
+*.a
+*.so
+*.gcda
+*.gcno
+*.gcov
+coverage/
+
+# Bóvedas de prueba
+*.svlt
+*.svlt.tmp
+
+# Informe generado
+report/*.pdf
+
+# Editor / SO
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
