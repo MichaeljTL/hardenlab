@@ -150,7 +150,8 @@ Ruta crítica: #2 → #3/#4 → #5 → #8 → #9 → #10 → #11 → #15–#17 �
         unitarias y `cli_test.sh` sin errores de los sanitizers.
   - [ ] Cobertura de líneas ≥ 80 % en `src/`, sin contar `harden.c`.
   - [ ] `cli_test.sh` recibe la ruta del binario y compara solo el código de salida y stdout (C5).
-  - [ ] `cli_test.sh` cubre al menos un caso por cada código de salida de C1.
+  - [ ] `cli_test.sh` cubre al menos un caso por cada código de salida de C1 que existe en L0–L3.
+        `SV_ERR_TAMPER` (10) solo existe desde L4: sus casos los agrega #12.
 
 ## M2. Build y hardening (rol 2)
 
