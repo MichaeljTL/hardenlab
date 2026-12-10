@@ -1,7 +1,35 @@
 /* Cadenas visibles para el usuario (contrato C4). Una línea por cadena: SV_S(id, "texto").
    Ningún módulo escribe literales de texto de usuario fuera de este archivo: en L3 se cifran. */
-SV_S(MSG_AUTH_FAIL,  "Contraseña incorrecta o archivo dañado")
-SV_S(MSG_PREMIUM_OK, "Licencia Premium activada")
-SV_S(MSG_VERSION,    "secvault 1.0")
-SV_S(MSG_USAGE,      "Uso: secvault [--password-stdin] <comando> [argumentos]")
-SV_S(ARG_VERSION,    "--version")
+
+/* Comandos y opciones del CLI */
+SV_S(CMD_INIT,           "init")
+SV_S(CMD_ADD,            "add")
+SV_S(CMD_GET,            "get")
+SV_S(CMD_LIST,           "list")
+SV_S(CMD_RM,             "rm")
+SV_S(CMD_GEN,            "gen")
+SV_S(CMD_ACTIVATE,       "activate")
+SV_S(ARG_VERSION,        "--version")
+SV_S(ARG_PASSWORD_STDIN, "--password-stdin")
+SV_S(ARG_GEN,            "--gen")
+SV_S(ARG_NO_SYMBOLS,     "--no-symbols")
+
+/* Prompts del TTY (van a stderr) */
+SV_S(PROMPT_MASTER,       "Contraseña maestra: ")
+SV_S(PROMPT_MASTER_AGAIN, "Repite la contraseña maestra: ")
+SV_S(PROMPT_ENTRY,        "Contraseña de la entrada: ")
+
+/* Mensajes */
+SV_S(MSG_VERSION,      "secvault 1.0")
+SV_S(MSG_USAGE,        "Uso: secvault [--password-stdin] <comando> [argumentos]\nComandos:\n  init <archivo>\n  add <archivo> <sitio> <usuario> [--gen <N>] [--no-symbols]\n  get <archivo> <sitio>\n  list <archivo>\n  rm <archivo> <sitio>\n  gen [<N>] [--no-symbols]\n  activate <archivo> <CLAVE>\n  --version")
+SV_S(MSG_MISMATCH,     "Las contraseñas no coinciden")
+SV_S(MSG_PREMIUM_OK,   "Licencia Premium activada")
+SV_S(MSG_ERR_ARG,      "Argumento inválido")
+SV_S(MSG_ERR_IO,       "No se pudo leer o escribir el archivo")
+SV_S(MSG_ERR_FORMAT,   "El archivo no es una bóveda válida")
+SV_S(MSG_AUTH_FAIL,    "Contraseña incorrecta o archivo dañado")
+SV_S(MSG_ERR_CRYPTO,   "Error interno de criptografía")
+SV_S(MSG_ERR_FULL,     "La bóveda está llena (10 entradas sin licencia, 128 con Premium)")
+SV_S(MSG_ERR_NOTFOUND, "El sitio no existe")
+SV_S(MSG_ERR_EXISTS,   "El sitio o el archivo ya existe")
+SV_S(MSG_ERR_LICENSE,  "Clave de licencia inválida")

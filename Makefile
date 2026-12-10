@@ -76,7 +76,7 @@ test: headers $(TEST_DIR)/secvault $(TEST_DIR)/keygen $(TEST_BINS)
 	@$(TEST_DIR)/keygen 100 > $(TEST_DIR)/keys.txt
 	@set -e; for t in $(TEST_BINS); do $$t; done
 	@test "$$($(TEST_DIR)/secvault --version)" = "secvault 1.0"
-	@if [ -f tests/cli_test.sh ]; then sh tests/cli_test.sh $(TEST_DIR)/secvault; fi
+	@sh tests/cli_test.sh $(TEST_DIR)/secvault $(TEST_DIR)/keygen
 	@echo "Cobertura de líneas (sin harden.c):"
 	@LC_ALL=C gcov -n -o $(TEST_DIR)/obj $(COV_SRC) 2>/dev/null | awk ' \
 	    /^File / { f = $$2; gsub("\047", "", f) } \
