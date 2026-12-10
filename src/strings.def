@@ -1,0 +1,7 @@
+/* Cadenas visibles para el usuario (contrato C4). Una línea por cadena: SV_S(id, "texto").
+   Ningún módulo escribe literales de texto de usuario fuera de este archivo: en L3 se cifran. */
+SV_S(MSG_AUTH_FAIL,  "Contraseña incorrecta o archivo dañado")
+SV_S(MSG_PREMIUM_OK, "Licencia Premium activada")
+SV_S(MSG_VERSION,    "secvault 1.0")
+SV_S(MSG_USAGE,      "Uso: secvault [--password-stdin] <comando> [argumentos]")
+SV_S(ARG_VERSION,    "--version")
