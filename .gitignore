@@ -11,7 +11,7 @@ coverage/
 
 # Bóvedas de prueba
 *.svlt
-*.svlt.tmp
+*.svlt.*.tmp
 
 # Informe generado
 report/*.pdf
