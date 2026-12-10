@@ -1,0 +1,27 @@
+# Control de calidad (contrato C5). Nunca publica binarios: eso se hace solo en Kali (#1).
+# Con #10 pasa a correr `make L0 L1 L2 test`.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar dependencias
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libsodium-dev pkg-config
+
+      # ASan falla al arrancar con la aleatorización de mmap alta de los runners de Ubuntu 24.04.
+      - name: Ajustar ASLR para ASan
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+
+      - name: Compilar L0 y correr las pruebas
+        run: make L0 test
