@@ -23,4 +23,8 @@ report/*.pdf
 .DS_Store
 Thumbs.db
 
+# Python (herramientas en tools/)
+__pycache__/
+*.pyc
+
 informe-avance
