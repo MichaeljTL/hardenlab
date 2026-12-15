@@ -58,6 +58,33 @@ pw_ok() {
     return 0
 }
 
+# obf_check: ofuscación de cadenas de L3 (issue #11, contrato C4). Solo corre sobre el binario L3.
+# Para cada cadena de strings.def comprueba que sus ocurrencias en el binario son estrictamente
+# menos que en L2: así la copia de usuario desaparece de L3 (grep -a -F) pero sin dar un falso
+# verde por las cadenas cortas (init, add, get...) que la libc estática incluye por su cuenta.
+# Que aparezca en L2 es la otra mitad del criterio: una cadena con 0 ocurrencias en L2 falla.
+obf_check() {
+    srcdef=$(dirname "$0")/../src/strings.def
+    l2bin=$(dirname "$(dirname "$BIN")")/L2/secvault
+    if [ ! -f "$srcdef" ] || [ ! -x "$l2bin" ]; then
+        echo "cli_test: falta strings.def o el binario L2, se omite la comprobación de ofuscación" >&2
+        return
+    fi
+    defs="$TMP/defs"
+    sed -n 's/^[[:space:]]*SV_S([A-Z0-9_]*,[[:space:]]*"\(.*\)")[[:space:]]*$/\1/p' "$srcdef" > "$defs"
+    while IFS= read -r raw; do
+        [ -n "$raw" ] || continue
+        s=$(printf '%b' "$raw")
+        c2=$(grep -zaoF -- "$s" "$l2bin" | tr -cd '\0' | wc -c | tr -d ' ')
+        c3=$(grep -zaoF -- "$s" "$BIN"   | tr -cd '\0' | wc -c | tr -d ' ')
+        if [ "$c2" -gt "$c3" ]; then
+            PASS=$((PASS + 1))
+        else
+            fail "cadena no ofuscada en L3: '$raw' (L2=$c2, L3=$c3)"
+        fi
+    done < "$defs"
+}
+
 # ---------- uso ----------
 run "" --version;                  expect "--version" 0 "secvault 1.0"
 run "";                            expect "sin argumentos" 1 ""
@@ -172,6 +199,11 @@ else
 fi
 
 # SV_ERR_TAMPER (10) solo existe desde L4: sus casos (depurador y .text alterado) llegan con #12.
+
+# Comprobación de ofuscación, solo sobre el binario L3 (necesita L2 al lado para el contraste).
+case "$BIN" in
+    */L3/secvault) obf_check ;;
+esac
 
 echo "cli_test: $PASS comprobaciones, $FAIL fallas ($BIN)"
 [ "$FAIL" -eq 0 ]
