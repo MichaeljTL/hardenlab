@@ -1,5 +1,5 @@
 # Makefile de HardenLab (contrato C5).
-# Objetivos: L0, keygen, test, headers, doctor y clean. L1–L5 y dist llegan con #10–#13.
+# Objetivos: L0–L2, all, dist, keygen, test, headers, doctor y clean. L3–L5 llegan con #11–#13.
 
 CC = gcc
 
@@ -7,12 +7,18 @@ CC = gcc
 CFLAGS_C1 := -Wall -Wextra -Werror -std=c11 -D_POSIX_C_SOURCE=200809L
 SODIUM_CFLAGS := $(shell pkg-config --cflags libsodium)
 SODIUM_LIBS   := $(shell pkg-config --libs libsodium)
+SODIUM_STATIC := $(shell pkg-config --static --libs libsodium)
 
 SRC     := $(wildcard src/*.c)
 HEADERS := $(wildcard src/*.h)
 DEPS    := $(HEADERS) src/strings.def
 
+# Niveles de protección (C5). LEVELS es lo que construyen all y dist; #11–#13 agregan L3–L5.
+LEVELS   := L0 L1 L2
 L0_FLAGS := -g -O0 -DSV_LEVEL=0
+L1_FLAGS := -O2 -DSV_LEVEL=1
+L2_FLAGS := -O2 -DSV_LEVEL=2
+DIST_MAP := build/dist-map.txt
 
 # Copia instrumentada de make test (C5): cobertura y sanitizers.
 TEST_DIR     := build/test
@@ -32,13 +38,43 @@ DOCTOR_PKGS := gcc:gcc clang:clang make:make pkg-config:pkg-config libsodium-dev
                gdb:gdb gef:gef strace:strace ltrace:ltrace binutils:readelf file:file \
                binwalk:binwalk pandoc:pandoc
 
-.PHONY: L0 keygen test headers doctor clean
+.PHONY: $(LEVELS) all dist keygen test headers doctor clean
+
+# Si una etapa falla (por ejemplo strip), no queda un binario a medio procesar.
+.DELETE_ON_ERROR:
+
+all: $(LEVELS)
 
 L0: build/L0/secvault
+L1: build/L1/secvault
+L2: build/L2/secvault
 
-build/L0/secvault: $(SRC) $(DEPS)
+# Cada nivel deja su BUILD-INFO.txt (C5).
+BUILD_INFO = CC="$(CC)" sh tools/build_info.sh
+
+# L0: con símbolos y debug.
+build/L0/secvault: $(SRC) $(DEPS) tools/build_info.sh
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS_C1) $(L0_FLAGS) $(SODIUM_CFLAGS) -Isrc $(SRC) -o $@ $(SODIUM_LIBS)
+	@$(BUILD_INFO) $@ "$(CFLAGS_C1) $(L0_FLAGS)" "$(SODIUM_LIBS)" "ninguno"
+
+# L1: optimizado y sin símbolos.
+build/L1/secvault: $(SRC) $(DEPS) tools/build_info.sh
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS_C1) $(L1_FLAGS) $(SODIUM_CFLAGS) -Isrc $(SRC) -o $@ $(SODIUM_LIBS)
+	strip -s $@
+	@$(BUILD_INFO) $@ "$(CFLAGS_C1) $(L1_FLAGS)" "$(SODIUM_LIBS)" "strip -s"
+
+# L2: como L1, pero estático (libsodium y libc).
+build/L2/secvault: $(SRC) $(DEPS) tools/build_info.sh
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS_C1) $(L2_FLAGS) $(SODIUM_CFLAGS) -Isrc $(SRC) -static -o $@ $(SODIUM_STATIC)
+	strip -s $@
+	@$(BUILD_INFO) $@ "$(CFLAGS_C1) $(L2_FLAGS)" "-static $(SODIUM_STATIC)" "strip -s"
+
+# Copia cada nivel con su etiqueta aleatoria; la correspondencia queda en DIST_MAP (no versionado).
+dist: $(LEVELS)
+	@sh tools/dist.sh $(DIST_MAP) dist $(LEVELS)
 
 # Generador de claves de licencia (#7): se compila aparte, no forma parte de secvault.
 keygen: build/keygen
@@ -76,15 +112,16 @@ $(TEST_DIR)/test_%: tests/unit/test_%.c tests/sv_test.h $(TEST_LIB_OBJ)
 # pasaría por bueno. Con códigos propios, cualquier error de los sanitizers hace fallar la prueba.
 test: export ASAN_OPTIONS = exitcode=86
 test: export UBSAN_OPTIONS = exitcode=87:print_stacktrace=1
-# cli_test.sh corre también sobre L0: el caso de SV_ERR_CRYPTO limita la memoria con ulimit -v,
-# y la copia con ASan no arranca con ese límite.
+# cli_test.sh corre también sobre cada nivel ya construido (siempre al menos L0): el caso de
+# SV_ERR_CRYPTO limita la memoria con ulimit -v, y la copia con ASan no arranca con ese límite.
+# Para probar todos los niveles: make L0 L1 L2 test (lo que corre el CI).
 test: headers build/L0/secvault $(TEST_DIR)/secvault $(TEST_DIR)/keygen $(TEST_BINS)
 	@find $(TEST_DIR) -name '*.gcda' -delete
 	@$(TEST_DIR)/keygen 100 > $(TEST_DIR)/keys.txt
 	@set -e; for t in $(TEST_BINS); do $$t; done
 	@test "$$($(TEST_DIR)/secvault --version)" = "secvault 1.0"
 	@sh tests/cli_test.sh $(TEST_DIR)/secvault $(TEST_DIR)/keygen
-	@sh tests/cli_test.sh build/L0/secvault $(TEST_DIR)/keygen
+	@for b in build/L*/secvault; do sh tests/cli_test.sh $$b $(TEST_DIR)/keygen || exit 1; done
 	@echo "Cobertura de líneas (sin harden.c, mínimo $(COV_MIN) %):"
 	@LC_ALL=C gcov -n -o $(TEST_DIR)/obj $(COV_SRC) 2>/dev/null | awk ' \
 	    /^File / { f = $$2; gsub("\047", "", f) } \
@@ -111,5 +148,6 @@ doctor:
 	    fi; \
 	done; exit $$falta
 
+# Conserva DIST_MAP: las letras de bin-v1 (A–D) no pueden cambiar cuando se agrega bin-v2.
 clean:
-	rm -rf build
+	rm -rf dist $(filter-out $(DIST_MAP),$(wildcard build/*))
