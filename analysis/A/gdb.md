@@ -8,9 +8,9 @@ release: bin-v1
 binary_sha256: 989209af21e1d58be5c84a94135d89e21e59be1d4fdfbcd331f53b9645f0b082
 order: 1
 time_min: 25
-scores: {T1: na, T2: na, T3: na, T4: na, T5: na, T6: na, T7: na, T8: na, T9: na, T10: na, T11: na, T12: na}
+scores: {T1: 1, T2: 0, T3: 1, T4: 0, T5: 0, T6: 0, T7: 0, T8: 0, T9: 0, T10: 1, T11: 1, T12: 1}
 misread: []
-scorer: <juez>
+scorer: MichaeljTL
 ---
 
 ## T1

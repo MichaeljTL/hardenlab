@@ -80,6 +80,15 @@ class TestValido(unittest.TestCase):
             _, md_text, _ = bm.run(analysis, sums, "A=L1")
             self.assertIn("44%", md_text)
 
+    def test_tabla_por_nivel(self):
+        # scores: 2,1,0,na,1,0,1,0,na,na,1,2 -> evaluado=9, recuperado=6 (>=1), perdido=3
+        with tempfile.TemporaryDirectory() as tmp:
+            analysis, sums = write_tree(tmp, [("A", "file", ficha())])
+            _, md_text, _ = bm.run(analysis, sums, "A=L1")
+            self.assertIn("Recuperado / perdido / mal interpretado por nivel", md_text)
+            # misread=[T6] en la ficha de ejemplo -> mal interpretado = 1
+            self.assertIn("| L1 | A | 9 | 6 | 3 | 1 |", md_text)
+
     def test_todo_na_muestra_guion(self):
         na = "{%s}" % ", ".join(f"{t}: na" for t in bm.TARGETS)
         with tempfile.TemporaryDirectory() as tmp:

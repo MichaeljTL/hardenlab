@@ -314,6 +314,41 @@ def render_md(records: list[Record], niveles: dict[str, str]) -> str:
     return "\n".join(out) + "\n"
 
 
+def render_levels_table(records: list[Record], niveles: dict[str, str]) -> str:
+    """Tabla recuperado / perdido / mal interpretado por nivel (C7, checkbox 4 de #19)."""
+    labels_by_level: dict[str, str] = {}
+    for label, level in niveles.items():
+        labels_by_level.setdefault(level, label)
+    levels = sorted(labels_by_level)
+    by_label: dict[str, list[Record]] = {}
+    for r in records:
+        by_label.setdefault(r.label, []).append(r)
+
+    out = ["", "## Recuperado / perdido / mal interpretado por nivel", ""]
+    out.append("Celdas evaluadas (excluye `na`). Recuperado = puntaje 1 o 2; "
+               "perdido = 0; mal interpretado = objetivo en `misread`.")
+    out.append("")
+    out.append("| nivel | etiqueta | evaluado | recuperado | perdido | mal interpretado |")
+    out.append("|---|---|---|---|---|---|")
+    for lv in levels:
+        label = labels_by_level[lv]
+        rec = per = mal = ev = 0
+        for r in by_label.get(label, []):
+            for t in TARGETS:
+                v = r.scores[t]
+                if v == "na":
+                    continue
+                ev += 1
+                if int(v) >= 1:
+                    rec += 1
+                else:
+                    per += 1
+                if t in r.misread:
+                    mal += 1
+        out.append(f"| {lv} | {label} | {ev} | {rec} | {per} | {mal} |")
+    return "\n".join(out) + "\n"
+
+
 # --------------------------------------------------------------------------- #
 # Orquestación
 # --------------------------------------------------------------------------- #
@@ -339,7 +374,8 @@ def run(analysis_dir: str, sums_path: str, niveles_raw: str) -> tuple[str, str, 
         if label not in niveles:
             raise C6Error(f"{path}: la etiqueta {label!r} no está en --niveles")
         records.append(validate_ficha(fm, path, sums))
-    return render_csv(build_rows(records, niveles)), render_md(records, niveles), records
+    md = render_md(records, niveles) + render_levels_table(records, niveles)
+    return render_csv(build_rows(records, niveles)), md, records
 
 
 def main(argv: list[str] | None = None) -> int:
