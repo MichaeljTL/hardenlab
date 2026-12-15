@@ -1,0 +1,73 @@
+---
+label: D
+tool: binwalk
+tool_version: 2.4.3
+config: default (y -E para entropía)
+analyst: MichaeljTL
+release: bin-v1
+binary_sha256: e52eaf0e3823c73db42738056ff0bc4f43627835ac8db9b7a27d2db4b7045d32
+order: 4
+time_min: 5
+scores: {T1: na, T2: na, T3: na, T4: na, T5: na, T6: na, T7: na, T8: na, T9: na, T10: na, T11: na, T12: na}
+misread: []
+scorer: <juez>
+---
+
+## T1
+Afirmación: ELF de 64 bits LSB, x86-64, version 1 (SYSV).
+Evidencia:
+```
+$ binwalk secvault-D
+0  0x0  ELF, 64-bit LSB ... AMD x86-64, version 1 (SYSV)
+```
+
+## T2
+Afirmación: no se recuperó nada con esta herramienta.
+Evidencia: —
+
+## T3
+Afirmación: no se recuperó nada con esta herramienta.
+Evidencia: —
+
+## T4
+Afirmación: no se recuperó nada con esta herramienta.
+Evidencia: —
+
+## T5
+Afirmación: no se recuperó nada con esta herramienta.
+Evidencia: —
+
+## T6
+Afirmación: no se recuperó nada con esta herramienta.
+Evidencia: —
+
+## T7
+Afirmación: no se recuperó nada con esta herramienta.
+Evidencia: —
+
+## T8
+Afirmación: no se recuperó nada con esta herramienta.
+Evidencia: —
+
+## T9
+Afirmación: no se recuperó nada con esta herramienta.
+Evidencia: —
+
+## T10
+Afirmación: no se recuperó nada con esta herramienta (no ejecuta el binario).
+Evidencia: —
+
+## T11
+Afirmación: no se recuperó nada con esta herramienta.
+Evidencia: —
+
+## T12
+Afirmación: entropía similar a C (arranca ~0.31, sube hacia el final por los datos de la libc
+estática); sin firma de empaquetador. No se observa empaquetado.
+Evidencia:
+```
+$ binwalk -E secvault-D
+0        0x0      Falling entropy edge (0.308142)
+735232   0xB3800  Falling entropy edge (0.618802)
+766976   0xBB400  Falling entropy edge (0.781265)
+```
