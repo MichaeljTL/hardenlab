@@ -4,6 +4,8 @@
 Las fichas de ejemplo C6 van embebidas en este archivo (una por caso), según pide #18.
 Ejecutar: python3 -m unittest tools/test_build_matrix.py
 """
+import contextlib
+import io
 import os
 import sys
 import tempfile
@@ -85,6 +87,19 @@ class TestValido(unittest.TestCase):
             _, md_text, _ = bm.run(analysis, sums, "A=L1")
             self.assertIn("—", md_text)
 
+    def test_md_desconocido_se_ignora_con_aviso(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # 'notas.md' no es una herramienta: se ignora (con aviso), 'file.md' sí cuenta
+            analysis, sums = write_tree(
+                tmp, [("A", "file", ficha()), ("A", "notas", "texto suelto\n")]
+            )
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                _, _, recs = bm.run(analysis, sums, "A=L1")
+            self.assertEqual(len(recs), 1)
+            self.assertIn("ADVERTENCIA", err.getvalue())
+            self.assertIn("notas.md", err.getvalue())
+
 
 class TestDeterminismo(unittest.TestCase):
     def test_dos_corridas_identicas(self):
@@ -151,6 +166,13 @@ class TestValidacionFalla(unittest.TestCase):
 
     def test_sha_no_coincide(self):
         self._run_err(ficha(binary_sha256="c" * 64))
+
+    def test_label_no_en_niveles(self):
+        # ficha con etiqueta A pero --niveles no la incluye -> debe fallar
+        with tempfile.TemporaryDirectory() as tmp:
+            analysis, sums = write_tree(tmp, [("A", "file", ficha())])
+            with self.assertRaises(bm.C6Error):
+                bm.run(analysis, sums, "B=L0")
 
     def test_front_matter_sin_cerrar(self):
         texto = "---\nlabel: A\ntool: file\n\n## T1\nsin cierre\n"
