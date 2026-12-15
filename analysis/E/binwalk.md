@@ -1,0 +1,76 @@
+---
+label: E
+tool: binwalk
+tool_version: 2.4.3
+config: default (y -E para entropía)
+analyst: MichaeljTL
+release: bin-v2
+binary_sha256: fdd9156ac83853c6f453d6fda23be126fd2f1e70ba968b9e1b6e5b8ffe945a00
+order: 5
+time_min: 5
+scores: {T1: na, T2: na, T3: na, T4: na, T5: na, T6: na, T7: na, T8: na, T9: na, T10: na, T11: na, T12: na}
+misread: []
+scorer: <juez>
+---
+
+## T1
+Afirmación: ELF de 64 bits LSB, x86-64, version 1 (GNU/Linux).
+Evidencia:
+```
+$ binwalk secvault-E
+0  0x0  ELF, 64-bit LSB executable, AMD x86-64, version 1 (GNU/Linux)
+```
+
+## T2
+Afirmación: no se recupera con esta herramienta.
+Evidencia: —
+
+## T3
+Afirmación: no se recupera con esta herramienta.
+Evidencia: —
+
+## T4
+Afirmación: no se recupera con esta herramienta.
+Evidencia: —
+
+## T5
+Afirmación: no se recupera con esta herramienta.
+Evidencia: —
+
+## T6
+Afirmación: no se recupera con esta herramienta.
+Evidencia: —
+
+## T7
+Afirmación: no se recupera con esta herramienta.
+Evidencia: —
+
+## T8
+Afirmación: no se recupera con esta herramienta.
+Evidencia: —
+
+## T9
+Afirmación: no se recupera con esta herramienta.
+Evidencia: —
+
+## T10
+Afirmación: no se recupera con esta herramienta (no ejecuta el binario).
+Evidencia: —
+
+## T11
+Afirmación: no se recupera con esta herramienta.
+Evidencia: —
+
+## T12
+Afirmación: **no empaquetado**. La entropía arranca baja (~0.31) y sube por tramos hasta ~0.97 (datos
+de la libc estática), pero **no** es uniformemente alta ni hay firma de empaquetador. binwalk marca
+algunas firmas (ESP32, PGP key) que son **falsos positivos** sobre datos estáticos de alta entropía,
+no archivos embebidos reales.
+Evidencia:
+```
+$ binwalk -E secvault-E
+0        0x0      Falling entropy edge (0.307656)
+766976   0xBB400  Falling entropy edge (0.783181)
+848896   0xCF400  Rising entropy edge (0.975010)
+# (binwalk reporta "ESP Image"/"PGP ... key": falsos positivos sobre libc estática)
+```
