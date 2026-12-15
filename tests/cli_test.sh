@@ -157,5 +157,21 @@ cp "$V" "$TMP/copia.svlt"
 printf 'X' | dd of="$TMP/copia.svlt" bs=1 seek=60 conv=notrunc 2>/dev/null
 run "$M" $S get "$TMP/copia.svlt" github;      expect "archivo alterado" 4 ""
 
+# ---------- sin memoria: SV_ERR_CRYPTO ----------
+# Argon2id necesita 64 MiB. Con el espacio de direcciones limitado a 48 MiB el binario arranca, pero
+# la derivación de clave falla. Un binario con ASan no arranca con ese límite: ahí se omite el caso,
+# y make test lo cubre al correr este script sobre L0.
+CRYPTO_LIMIT_KB=49152
+if (ulimit -v $CRYPTO_LIMIT_KB && "$BIN" --version) >/dev/null 2>&1; then
+    OUT=$( (ulimit -v $CRYPTO_LIMIT_KB && printf '%b' "$M" | "$BIN" $S init "$TMP/sinmem.svlt") 2>/dev/null)
+    CODE=$?
+    expect "init sin memoria para Argon2id" 5 ""
+    check "init sin memoria no deja el archivo" test ! -e "$TMP/sinmem.svlt"
+else
+    echo "cli_test: el binario no arranca con ulimit -v, se omite el caso de SV_ERR_CRYPTO" >&2
+fi
+
+# SV_ERR_TAMPER (10) solo existe desde L4: sus casos (depurador y .text alterado) llegan con #12.
+
 echo "cli_test: $PASS comprobaciones, $FAIL fallas ($BIN)"
 [ "$FAIL" -eq 0 ]

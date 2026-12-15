@@ -22,8 +22,9 @@ TEST_OBJ     := $(patsubst src/%.c,$(TEST_DIR)/obj/%.o,$(SRC))
 TEST_LIB_OBJ := $(filter-out $(TEST_DIR)/obj/main.o,$(TEST_OBJ))
 TESTS        := $(wildcard tests/unit/test_*.c)
 TEST_BINS    := $(patsubst tests/unit/%.c,$(TEST_DIR)/%,$(TESTS))
-# harden.c no cuenta para la cobertura (#9).
+# harden.c no cuenta para la cobertura (#9). make test falla por debajo de COV_MIN.
 COV_SRC      := $(filter-out src/harden.c,$(SRC))
+COV_MIN      := 80
 
 # Herramientas del issue #1, como paquete:comando ("-" si el paquete no trae un comando propio).
 DOCTOR_PKGS := gcc:gcc clang:clang make:make pkg-config:pkg-config libsodium-dev:- \
@@ -71,20 +72,30 @@ $(TEST_DIR)/test_%: tests/unit/test_%.c tests/sv_test.h $(TEST_LIB_OBJ)
 	$(CC) $(CFLAGS_C1) $(TEST_FLAGS) $(SODIUM_CFLAGS) -Isrc -Itests \
 	    -DSV_TEST_KEYS='"$(TEST_DIR)/keys.txt"' $< $(TEST_LIB_OBJ) -o $@ $(SODIUM_LIBS) -lutil
 
-test: headers $(TEST_DIR)/secvault $(TEST_DIR)/keygen $(TEST_BINS)
+# Los sanitizers salen por defecto con 1, que es SV_ERR_ARG: un error suyo en un caso que espera 1
+# pasaría por bueno. Con códigos propios, cualquier error de los sanitizers hace fallar la prueba.
+test: export ASAN_OPTIONS = exitcode=86
+test: export UBSAN_OPTIONS = exitcode=87:print_stacktrace=1
+# cli_test.sh corre también sobre L0: el caso de SV_ERR_CRYPTO limita la memoria con ulimit -v,
+# y la copia con ASan no arranca con ese límite.
+test: headers build/L0/secvault $(TEST_DIR)/secvault $(TEST_DIR)/keygen $(TEST_BINS)
 	@find $(TEST_DIR) -name '*.gcda' -delete
 	@$(TEST_DIR)/keygen 100 > $(TEST_DIR)/keys.txt
 	@set -e; for t in $(TEST_BINS); do $$t; done
 	@test "$$($(TEST_DIR)/secvault --version)" = "secvault 1.0"
 	@sh tests/cli_test.sh $(TEST_DIR)/secvault $(TEST_DIR)/keygen
-	@echo "Cobertura de líneas (sin harden.c):"
+	@sh tests/cli_test.sh build/L0/secvault $(TEST_DIR)/keygen
+	@echo "Cobertura de líneas (sin harden.c, mínimo $(COV_MIN) %):"
 	@LC_ALL=C gcov -n -o $(TEST_DIR)/obj $(COV_SRC) 2>/dev/null | awk ' \
 	    /^File / { f = $$2; gsub("\047", "", f) } \
 	    /^Lines executed:/ && f ~ /^src\/.*\.c$$/ { \
 	        split($$2, a, ":"); pct = a[2] + 0; n = $$4; \
 	        printf "  %-18s %6.2f %% de %d líneas\n", f, pct, n; \
 	        hit += pct * n / 100; tot += n; f = "" } \
-	    END { if (tot > 0) printf "  %-18s %6.2f %% de %d líneas\n", "total", 100 * hit / tot, tot }'
+	    END { if (tot == 0) { print "  sin datos de cobertura"; exit 1 } \
+	          total = 100 * hit / tot; \
+	          printf "  %-18s %6.2f %% de %d líneas\n", "total", total, tot; \
+	          if (total < $(COV_MIN)) { printf "  cobertura por debajo de $(COV_MIN) %%\n"; exit 1 } }'
 
 # Verifica las herramientas de #1 y muestra sus versiones; falla si alguna falta.
 doctor:
