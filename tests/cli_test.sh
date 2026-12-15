@@ -85,6 +85,40 @@ obf_check() {
     done < "$defs"
 }
 
+# l4_check: anti-debug y checksum de integridad de L4 (issue #12, contrato C2). Solo sobre L4.
+# El binario intacto que termina con 0 ya lo cubren los casos normales de abajo (--version, etc.).
+l4_check() {
+    if command -v gdb >/dev/null 2>&1; then
+        # gdb -batch no propaga el código del inferior; 'quit $_exitcode' lo expone.
+        gdb -batch -ex run -ex 'quit $_exitcode' --args "$BIN" --version >/dev/null 2>&1
+        [ $? -eq 10 ] && PASS=$((PASS + 1)) || fail "anti-debug: gdb no fue detectado"
+    else
+        echo "cli_test: gdb no está, se omite el anti-debug con gdb" >&2
+    fi
+    if command -v strace >/dev/null 2>&1; then
+        strace -f "$BIN" --version >/dev/null 2>&1
+        [ $? -eq 10 ] && PASS=$((PASS + 1)) || fail "anti-debug: strace no fue detectado"
+    else
+        echo "cli_test: strace no está, se omite el anti-debug con strace" >&2
+    fi
+    if command -v readelf >/dev/null 2>&1; then
+        info=$(readelf -SW "$BIN" | sed 's/\[ *[0-9]*\]//' | awk '$1==".text"{print $4" "$5}')
+        off=$(echo "$info" | awk '{print $1}')
+        size=$(echo "$info" | awk '{print $2}')
+        tam="$TMP/tampered"
+        cp "$BIN" "$tam"
+        mid=$(( 0x$off + 0x$size / 2 ))
+        orig=$(dd if="$tam" bs=1 skip=$mid count=1 2>/dev/null | od -An -tu1 | tr -d ' ')
+        nuevo=$(( orig ^ 0xff ))
+        printf "$(printf '\\%03o' "$nuevo")" | dd of="$tam" bs=1 seek="$mid" count=1 conv=notrunc 2>/dev/null
+        chmod +x "$tam"
+        "$tam" --version >/dev/null 2>&1
+        [ $? -eq 10 ] && PASS=$((PASS + 1)) || fail "checksum: no detectó un byte cambiado en .text"
+    else
+        echo "cli_test: readelf no está, se omite la comprobación de checksum" >&2
+    fi
+}
+
 # ---------- uso ----------
 run "" --version;                  expect "--version" 0 "secvault 1.0"
 run "";                            expect "sin argumentos" 1 ""
@@ -200,9 +234,10 @@ fi
 
 # SV_ERR_TAMPER (10) solo existe desde L4: sus casos (depurador y .text alterado) llegan con #12.
 
-# Comprobación de ofuscación, solo sobre el binario L3 (necesita L2 al lado para el contraste).
+# Comprobaciones por nivel: ofuscación en L3 (necesita L2 al lado), anti-debug y checksum en L4.
 case "$BIN" in
     */L3/secvault) obf_check ;;
+    */L4/secvault) l4_check ;;
 esac
 
 echo "cli_test: $PASS comprobaciones, $FAIL fallas ($BIN)"

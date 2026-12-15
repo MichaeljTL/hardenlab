@@ -1,5 +1,5 @@
 # Makefile de HardenLab (contrato C5).
-# Objetivos: L0–L3, all, dist, keygen, test, headers, doctor y clean. L4–L5 llegan con #12–#13.
+# Objetivos: L0–L4, all, dist, keygen, test, headers, doctor y clean. L5 llega con #13.
 
 CC = gcc
 
@@ -13,12 +13,13 @@ SRC     := $(wildcard src/*.c)
 HEADERS := $(wildcard src/*.h)
 DEPS    := $(HEADERS) src/strings.def
 
-# Niveles de protección (C5). LEVELS es lo que construyen all y dist; #12–#13 agregan L4–L5.
-LEVELS   := L0 L1 L2 L3
+# Niveles de protección (C5). LEVELS es lo que construyen all y dist; #13 agrega L5.
+LEVELS   := L0 L1 L2 L3 L4
 L0_FLAGS := -g -O0 -DSV_LEVEL=0
 L1_FLAGS := -O2 -DSV_LEVEL=1
 L2_FLAGS := -O2 -DSV_LEVEL=2
 L3_FLAGS := -O2 -DSV_LEVEL=3
+L4_FLAGS := -O2 -DSV_LEVEL=4
 DIST_MAP := build/dist-map.txt
 
 # Cadenas cifradas de L3 (#11). Las genera tools/obfuscate.py desde strings.def.
@@ -54,6 +55,7 @@ L0: build/L0/secvault
 L1: build/L1/secvault
 L2: build/L2/secvault
 L3: build/L3/secvault
+L4: build/L4/secvault
 
 # Cada nivel deja su BUILD-INFO.txt (C5).
 BUILD_INFO = CC="$(CC)" sh tools/build_info.sh
@@ -89,6 +91,14 @@ build/L3/secvault: $(SRC) $(DEPS) $(OBF_HEADER) tools/build_info.sh
 	$(CC) $(CFLAGS_C1) $(L3_FLAGS) $(SODIUM_CFLAGS) -Isrc -I$(GEN_DIR) $(SRC) -static -o $@ $(SODIUM_STATIC)
 	strip -s $@
 	@$(BUILD_INFO) $@ "$(CFLAGS_C1) $(L3_FLAGS)" "-static $(SODIUM_STATIC)" "strip -s + cadenas cifradas"
+
+# L4: como L3, con SV_LEVEL=4 (anti-debug + checksum). Orden C5: compilar -> strip -> patch_checksum.
+build/L4/secvault: $(SRC) $(DEPS) $(OBF_HEADER) tools/build_info.sh tools/patch_checksum.py
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS_C1) $(L4_FLAGS) $(SODIUM_CFLAGS) -Isrc -I$(GEN_DIR) $(SRC) -static -o $@ $(SODIUM_STATIC)
+	strip -s $@
+	python3 tools/patch_checksum.py $@
+	@$(BUILD_INFO) $@ "$(CFLAGS_C1) $(L4_FLAGS)" "-static $(SODIUM_STATIC)" "strip -s + cadenas cifradas + checksum"
 
 # Copia cada nivel con su etiqueta aleatoria; la correspondencia queda en DIST_MAP (no versionado).
 dist: $(LEVELS)
