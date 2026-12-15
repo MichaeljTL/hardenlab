@@ -1,5 +1,5 @@
 # Makefile de HardenLab (contrato C5).
-# Objetivos: L0–L4, all, dist, keygen, test, headers, doctor y clean. L5 llega con #13.
+# Objetivos: L0–L5, all, dist, keygen, test, headers, doctor y clean.
 
 CC = gcc
 
@@ -13,13 +13,16 @@ SRC     := $(wildcard src/*.c)
 HEADERS := $(wildcard src/*.h)
 DEPS    := $(HEADERS) src/strings.def
 
-# Niveles de protección (C5). LEVELS es lo que construyen all y dist; #13 agrega L5.
-LEVELS   := L0 L1 L2 L3 L4
+# Niveles de protección (C5). LEVELS es lo que construyen all y dist.
+LEVELS   := L0 L1 L2 L3 L4 L5
 L0_FLAGS := -g -O0 -DSV_LEVEL=0
 L1_FLAGS := -O2 -DSV_LEVEL=1
 L2_FLAGS := -O2 -DSV_LEVEL=2
 L3_FLAGS := -O2 -DSV_LEVEL=3
 L4_FLAGS := -O2 -DSV_LEVEL=4
+L5_FLAGS := -O2 -DSV_LEVEL=5
+# L5 se compila con un clang. Sin O-LLVM disponible se usa clang -O2, registrado como L5' (C5).
+L5_CC    := clang
 DIST_MAP := build/dist-map.txt
 
 # Cadenas cifradas de L3 (#11). Las genera tools/obfuscate.py desde strings.def.
@@ -56,6 +59,7 @@ L1: build/L1/secvault
 L2: build/L2/secvault
 L3: build/L3/secvault
 L4: build/L4/secvault
+L5: build/L5/secvault
 
 # Cada nivel deja su BUILD-INFO.txt (C5).
 BUILD_INFO = CC="$(CC)" sh tools/build_info.sh
@@ -99,6 +103,18 @@ build/L4/secvault: $(SRC) $(DEPS) $(OBF_HEADER) tools/build_info.sh tools/patch_
 	strip -s $@
 	python3 tools/patch_checksum.py $@
 	@$(BUILD_INFO) $@ "$(CFLAGS_C1) $(L4_FLAGS)" "-static $(SODIUM_STATIC)" "strip -s + cadenas cifradas + checksum"
+
+# L5': clang -O2 (sin O-LLVM) + UPX. Orden C5: compilar -> strip -> patch_checksum -> upx.
+# El checksum se calcula antes de empaquetar; UPX descomprime .text a su dirección original en
+# memoria, así que la verificación en tiempo de ejecución sigue valiendo (C5).
+build/L5/secvault: $(SRC) $(DEPS) $(OBF_HEADER) tools/build_info.sh tools/patch_checksum.py
+	@mkdir -p $(@D)
+	$(L5_CC) $(CFLAGS_C1) $(L5_FLAGS) $(SODIUM_CFLAGS) -Isrc -I$(GEN_DIR) $(SRC) -static -o $@ $(SODIUM_STATIC)
+	strip -s $@
+	python3 tools/patch_checksum.py $@
+	upx --best -qq $@
+	upx -t $@
+	@CC="$(L5_CC)" sh tools/build_info.sh $@ "$(CFLAGS_C1) $(L5_FLAGS)" "-static $(SODIUM_STATIC)" "clang -O2 (L5', sin O-LLVM) + strip -s + checksum + upx --best"
 
 # Copia cada nivel con su etiqueta aleatoria; la correspondencia queda en DIST_MAP (no versionado).
 dist: $(LEVELS)
