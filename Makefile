@@ -47,12 +47,22 @@ DOCTOR_PKGS := gcc:gcc clang:clang make:make pkg-config:pkg-config libsodium-dev
                gdb:gdb gef:gef strace:strace ltrace:ltrace binutils:readelf file:file \
                binwalk:binwalk pandoc:pandoc
 
-.PHONY: $(LEVELS) all dist keygen test headers doctor clean
+.PHONY: $(LEVELS) all dist keygen test headers doctor report clean
 
 # Si una etapa falla (por ejemplo strip), no queda un binario a medio procesar.
 .DELETE_ON_ERROR:
 
 all: $(LEVELS)
+
+# Informe PDF (C8, #20). Las 9 secciones van en report/0N-*.md; pandoc + wkhtmltopdf.
+# Las figuras se toman de analysis/**/img/ (rutas relativas a la raíz del repo).
+REPORT_SRC := $(sort $(wildcard report/0[0-9]-*.md))
+report: report/HardenLab.pdf
+report/HardenLab.pdf: report/meta.yaml $(REPORT_SRC) analysis/matrix.md
+	pandoc report/meta.yaml $(REPORT_SRC) -o $@ \
+	  --pdf-engine=wkhtmltopdf \
+	  --pdf-engine-opt=--enable-local-file-access \
+	  --resource-path=.:report
 
 L0: build/L0/secvault
 L1: build/L1/secvault
