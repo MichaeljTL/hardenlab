@@ -1,5 +1,5 @@
 # Makefile de HardenLab (contrato C5).
-# Objetivos: L0–L2, all, dist, keygen, test, headers, doctor y clean. L3–L5 llegan con #11–#13.
+# Objetivos: L0–L3, all, dist, keygen, test, headers, doctor y clean. L4–L5 llegan con #12–#13.
 
 CC = gcc
 
@@ -13,12 +13,17 @@ SRC     := $(wildcard src/*.c)
 HEADERS := $(wildcard src/*.h)
 DEPS    := $(HEADERS) src/strings.def
 
-# Niveles de protección (C5). LEVELS es lo que construyen all y dist; #11–#13 agregan L3–L5.
-LEVELS   := L0 L1 L2
+# Niveles de protección (C5). LEVELS es lo que construyen all y dist; #12–#13 agregan L4–L5.
+LEVELS   := L0 L1 L2 L3
 L0_FLAGS := -g -O0 -DSV_LEVEL=0
 L1_FLAGS := -O2 -DSV_LEVEL=1
 L2_FLAGS := -O2 -DSV_LEVEL=2
+L3_FLAGS := -O2 -DSV_LEVEL=3
 DIST_MAP := build/dist-map.txt
+
+# Cadenas cifradas de L3 (#11). Las genera tools/obfuscate.py desde strings.def.
+GEN_DIR    := build/gen
+OBF_HEADER := $(GEN_DIR)/strings_obf.h
 
 # Copia instrumentada de make test (C5): cobertura y sanitizers.
 TEST_DIR     := build/test
@@ -48,6 +53,7 @@ all: $(LEVELS)
 L0: build/L0/secvault
 L1: build/L1/secvault
 L2: build/L2/secvault
+L3: build/L3/secvault
 
 # Cada nivel deja su BUILD-INFO.txt (C5).
 BUILD_INFO = CC="$(CC)" sh tools/build_info.sh
@@ -71,6 +77,18 @@ build/L2/secvault: $(SRC) $(DEPS) tools/build_info.sh
 	$(CC) $(CFLAGS_C1) $(L2_FLAGS) $(SODIUM_CFLAGS) -Isrc $(SRC) -static -o $@ $(SODIUM_STATIC)
 	strip -s $@
 	@$(BUILD_INFO) $@ "$(CFLAGS_C1) $(L2_FLAGS)" "-static $(SODIUM_STATIC)" "strip -s"
+
+# El header de cadenas cifradas se regenera al cambiar strings.def o el generador (clave nueva).
+$(OBF_HEADER): src/strings.def tools/obfuscate.py
+	@mkdir -p $(@D)
+	python3 tools/obfuscate.py src/strings.def $@
+
+# L3: como L2 (estático, strip), con SV_LEVEL=3 y las cadenas cifradas de build/gen.
+build/L3/secvault: $(SRC) $(DEPS) $(OBF_HEADER) tools/build_info.sh
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS_C1) $(L3_FLAGS) $(SODIUM_CFLAGS) -Isrc -I$(GEN_DIR) $(SRC) -static -o $@ $(SODIUM_STATIC)
+	strip -s $@
+	@$(BUILD_INFO) $@ "$(CFLAGS_C1) $(L3_FLAGS)" "-static $(SODIUM_STATIC)" "strip -s + cadenas cifradas"
 
 # Copia cada nivel con su etiqueta aleatoria; la correspondencia queda en DIST_MAP (no versionado).
 dist: $(LEVELS)
