@@ -1,5 +1,5 @@
 # Control de calidad (contrato C5). Nunca publica binarios: eso se hace solo en Kali (#1).
-# Con #10 pasa a correr `make L0 L1 L2 test`.
+# Corre `make L0 L1 L2 test`: pruebas unitarias, cobertura y cli_test.sh sobre cada nivel.
 name: CI
 
 on:
@@ -23,5 +23,5 @@ jobs:
       - name: Ajustar ASLR para ASan
         run: sudo sysctl -w vm.mmap_rnd_bits=28
 
-      - name: Compilar L0 y correr las pruebas
-        run: make L0 test
+      - name: Compilar L0–L2 y correr las pruebas
+        run: make L0 L1 L2 test
