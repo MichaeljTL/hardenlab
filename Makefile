@@ -59,10 +59,10 @@ all: $(LEVELS)
 REPORT_SRC := $(sort $(wildcard report/0[0-9]-*.md))
 report: report/HardenLab.pdf
 report/HardenLab.pdf: report/meta.yaml $(REPORT_SRC) analysis/matrix.md
-	pandoc report/meta.yaml $(REPORT_SRC) -o $@ \
-	  --pdf-engine=wkhtmltopdf \
-	  --pdf-engine-opt=--enable-local-file-access \
-	  --resource-path=.:report
+	@mkdir -p build
+	pandoc report/meta.yaml $(REPORT_SRC) -t html5 --standalone --embed-resources \
+	  --resource-path=.:report -o build/report.html
+	weasyprint build/report.html $@
 
 L0: build/L0/secvault
 L1: build/L1/secvault
