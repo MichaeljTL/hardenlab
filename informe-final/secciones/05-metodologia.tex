@@ -1,0 +1,137 @@
+\section{Metodología aplicada}\label{sec:metodologia}
+
+\subsection{Enfoque: caja gris y análisis a ciegas}
+
+El análisis es de \textbf{caja gris}: los analistas conocían el diseño general de SecVault,
+pero no el nivel de protección de cada binario. Para que la medición reflejara la capacidad de
+las herramientas y no la memoria de los analistas, se fijaron dos reglas:
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Solo cuenta lo que muestra la herramienta.} Cada afirmación debe quedar
+        respaldada por su evidencia (comando, salida recortada o captura). Saber algo de
+        antemano no suma puntaje, y una afirmación sin evidencia se registra como ``no se
+        recuperó nada''.
+  \item \textbf{Análisis a ciegas.} Cada binario se publicó con una etiqueta aleatoria A--F. La
+        correspondencia entre etiqueta y nivel se mantuvo en secreto hasta terminar el
+        análisis, y el protocolo (\texttt{analysis/PROTOCOLO.md}) prohibía a los analistas
+        abrir hasta entonces el código fuente y los scripts de compilación.
+\end{enumerate}
+
+Los binarios se analizaron en orden alfabético de etiqueta (A $\rightarrow$ F). Como las
+etiquetas son aleatorias, el efecto de aprendizaje no favorece siempre a los mismos niveles.
+
+\subsection{Niveles de protección}\label{sec:niveles}
+
+El mismo código se compiló en seis niveles acumulativos: cada uno agrega una técnica sobre el
+anterior (Tabla~\ref{tab:niveles}).
+
+\begin{table}[H]
+\centering
+\caption{Niveles de protección y etiqueta asignada a cada binario}\label{tab:niveles}
+\begin{tabular}{clc}
+\toprule
+\textbf{Nivel} & \textbf{Técnica de hardening (acumulativa)} & \textbf{Etiqueta}\\
+\midrule
+L0 & Compilación de depuración (\texttt{-g -O0}): símbolos y DWARF & B\\
+L1 & \texttt{-O2} y \texttt{strip}: enlazado dinámico, sin símbolos & A\\
+L2 & L1 + enlazado \textbf{estático} & C\\
+L3 & L2 + \textbf{cifrado de cadenas} en tiempo de ejecución & D\\
+L4 & L3 + \textbf{anti-debug} (\texttt{TracerPid}) + \textbf{checksum de integridad} de
+\texttt{.text} & E\\
+\Lc{} & L4 + \texttt{clang -O2} + empaquetado \textbf{UPX} & F\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Objetivos de recuperación T1--T12}\label{sec:objetivos-t}
+
+Para cada binario y cada herramienta se intentaron recuperar doce objetivos. La
+Tabla~\ref{tab:objetivos} define cada uno y qué se exige para considerarlo completo.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Objetivos de recuperación y criterio de puntaje completo}\label{tab:objetivos}
+\begin{tabular}{p{0.7cm}p{5.6cm}p{2.2cm}p{5.3cm}}
+\toprule
+\textbf{Id} & \textbf{Qué se intenta recuperar} & \textbf{Aspecto} & \textbf{Puntaje 2 (completo)}\\
+\midrule
+T1 & Formato, arquitectura, enlazado, protecciones e información de depuración & Identificación & Todo lo anterior, correcto\\
+T2 & Bibliotecas y dependencias & Identificación & Todas las bibliotecas y su papel\\
+T3 & Mensajes de la interfaz y comandos del CLI & Cadenas & ≥ 80\,\% de las cadenas y los 8 comandos\\
+T4 & Datos sensibles: magic del formato, formato de licencia, rutas & Cadenas & Los tres\\
+T5 & Funciones propias y su propósito & Funciones & ≥ 80\,\% de las funciones con su propósito\\
+T6 & Estructuras de datos principales & Descompilación & Las dos estructuras con campos y tamaños\\
+T7 & Primitivas criptográficas & Algoritmos & KDF y cifrado identificados por nombre\\
+T8 & Formato del archivo de datos & Estructuras & Todos los campos de cabecera y cuerpo\\
+T9 & Algoritmo de la licencia & Algoritmos & Un keygen que genera claves aceptadas\\
+T10 & Bypass de la licencia & Dinámico & Premium activado sin clave válida, reproducible\\
+T11 & Flujo del CLI (despachador y decisiones) & Flujo & Los 8 comandos y sus decisiones\\
+T12 & Detección y neutralización de protecciones & Limitaciones & Cada protección detectada y neutralizada\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Escala de puntaje y cálculo de la matriz}\label{sec:escala}
+
+Cada objetivo recibe uno de cuatro valores: \textbf{0} (no recuperado), \textbf{1} (parcial:
+algo correcto, pero menos que el criterio completo), \textbf{2} (completo) o \textbf{na} (la
+herramienta no puede aportar a ese objetivo por su naturaleza; por ejemplo, \tool{binwalk} no
+puede hacer un bypass). Un \texttt{na} se justifica en una línea y no cuenta en el
+denominador. Además, un objetivo se marca como \textbf{mal interpretado} (\texttt{misread})
+cuando la herramienta presentó como cierto algo que no lo es.
+
+El porcentaje de cada celda de la matriz (herramienta $h$, nivel $n$) es:
+\[
+  \%_{h,n} = \frac{\sum_{t \,:\, s_t \neq \mathrm{na}} s_t}{2 \cdot \left|\{t : s_t \neq \mathrm{na}\}\right|} \times 100
+\]
+donde $s_t$ es el puntaje del objetivo $t$. Por nivel se cuentan además las celdas
+\emph{evaluadas} (distintas de \texttt{na}), \emph{recuperadas} (puntaje 1 o 2),
+\emph{perdidas} (puntaje 0) y \emph{mal interpretadas}.
+
+\subsection{Procedimiento de análisis}
+
+Antes de cada binario, el analista lo descargaba de la Release, verificaba su SHA-256 y anotaba
+la versión de cada herramienta. Luego aplicaba las diez herramientas en un orden fijo, con un
+tiempo máximo por herramienta (Tabla~\ref{tab:tiempos}); alcanzado el límite, se registraba lo
+obtenido hasta ese momento.
+
+\begin{table}[H]
+\centering
+\caption{Orden de las herramientas y tiempo máximo por binario}\label{tab:tiempos}
+\begin{tabular}{clc@{\hspace{2.5em}}clc}
+\toprule
+\textbf{Orden} & \textbf{Herramienta} & \textbf{Máx.} & \textbf{Orden} & \textbf{Herramienta} & \textbf{Máx.}\\
+\midrule
+1 & \tool{file} & 10 min & 6 & \tool{ghidra} & 120 min\\
+2 & \tool{readelf} & 20 min & 7 & \tool{radare2} & 90 min\\
+3 & \tool{objdump} & 25 min & 8 & \tool{gdb} & 45 min\\
+4 & \tool{strings} & 15 min & 9 & \tool{strace} & 30 min\\
+5 & \tool{binwalk} & 10 min & 10 & \tool{ltrace} & 30 min\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El resultado de cada par binario--herramienta es una \textbf{ficha de análisis}: un archivo con
+los metadatos (herramienta, versión, configuración, release, SHA-256 del binario, orden y
+tiempo empleado) y una sección por objetivo con la afirmación y su evidencia. Con seis binarios
+y diez herramientas se obtuvieron \textbf{60 fichas}. El Anexo~\ref{anx:ficha} reproduce una
+completa.
+
+\subsection{Puntuación y contraste}
+
+Terminado el análisis, se reveló el nivel de cada etiqueta y un juez puntuó los doce objetivos
+de las 60 fichas comparando cada afirmación con el código fuente real (720 celdas en total).
+En este proyecto el juez fue el mismo integrante que hizo el análisis; las consecuencias de esa
+decisión se discuten en la sección~\ref{sec:lim-juez}.
+
+La matriz no se editó a mano: el script \texttt{tools/build\_matrix.py} valida cada ficha y
+genera \texttt{analysis/matrix.csv} y \texttt{analysis/matrix.md}. Las tablas de la
+sección~\ref{sec:resultados} y del Anexo~\ref{anx:puntajes} se tomaron de esos archivos.
+
+\subsection{Integridad de las evidencias}
+
+Todo el análisis se hizo sobre los binarios publicados en las Releases \texttt{bin-v1}
+(etiquetas A--D) y \texttt{bin-v2} (A--F). En la auditoría de cierre se volvieron a descargar,
+se verificaron con \texttt{sha256sum -c} y se comprobó que el SHA-256 registrado en cada una de
+las 60 fichas coincide con el de la Release (Anexo~\ref{anx:repro}).

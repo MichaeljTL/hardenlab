@@ -1,0 +1,189 @@
+\section{Comparación con el código fuente}\label{sec:comparacion}
+
+\subsection{Procedimiento}
+
+Al terminar el análisis se reveló el nivel de cada etiqueta y cada afirmación de las fichas se
+contrastó con el código fuente (\texttt{docs/ground-truth.md} y el tag \texttt{src-v2}, que es
+el código exacto de los binarios analizados). Esta sección separa tres cosas: lo que
+\textbf{existe en el código}, lo que \textbf{se observó en los binarios} y lo que \textbf{se
+deduce} de ambas.
+
+\subsection{Lo que existe frente a lo que se recuperó}\label{sec:recuperado}
+
+La Tabla~\ref{tab:contraste} indica, para cada objetivo, el mejor puntaje que alcanzó alguna
+herramienta en cada nivel, calculado a partir de \texttt{analysis/matrix.csv}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Mejor puntaje por objetivo y nivel (cualquier herramienta). 2: completo; 1: parcial; 0: no recuperado}\label{tab:contraste}
+\begin{tabular}{p{0.6cm}p{5.4cm}cccccc}
+\toprule
+\textbf{Id} & \textbf{Existe en el código} & \textbf{L0} & \textbf{L1} & \textbf{L2} & \textbf{L3} & \textbf{L4} & \textbf{\Lc{}}\\
+\midrule
+T1 & ELF x86-64, protecciones, DWARF (en L0) & 2 & 2 & 2 & 2 & 2 & 1\\
+T2 & libsodium y libc & 2 & 2 & 1 & 1 & 1 & 1\\
+T3 & 8 comandos y mensajes de \texttt{strings.def} & 2 & 2 & 2 & 1 & 0 & 0\\
+T4 & Magic \texttt{SVLT}, formato de licencia, rutas & 1 & 1 & 1 & 1 & 1 & 1\\
+T5 & Funciones propias de los 7 módulos & 2 & 0 & 0 & 0 & 0 & 0\\
+T6 & \texttt{sv\_entry} y \texttt{sv\_vault} & 2 & 0 & 0 & 0 & 0 & 0\\
+T7 & Argon2id y XChaCha20-Poly1305 & 2 & 2 & 0 & 0 & 0 & 0\\
+T8 & Cabecera y cuerpo de \texttt{.svlt} & 1 & 1 & 1 & 1 & 1 & 1\\
+T9 & Algoritmo de licencia (\texttt{checksum}) & 2 & 0 & 0 & 0 & 0 & 0\\
+T10 & Rutina \texttt{sv\_license\_check} evitable & 2 & 1 & 1 & 1 & 1 & 1\\
+T11 & Despachador de \texttt{main.c} & 1 & 1 & 1 & 1 & 1 & 0\\
+T12 & Anti-debug, integridad y UPX (L4, \Lc{}) & 1 & 1 & 1 & 1 & 2 & 2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Efecto de cada capa de protección}\label{sec:efecto}
+
+\begin{interpretacion}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{\emph{strip} (L0 $\rightarrow$ L1).} Es la capa que más información quita de
+        una sola vez: desaparecen las funciones (T5), las estructuras (T6) y el algoritmo de
+        licencia (T9) pasa de 2 a 0. Ghidra baja de 79\,\% a 38\,\%.
+  \item \textbf{Enlazado estático (L2).} Elimina las importaciones de libsodium, que eran la pista
+        criptográfica (T7 pasa de 2 a 0), y deja sin función a \tool{ltrace}.
+  \item \textbf{Cifrado de cadenas (L3).} Oculta los mensajes y comandos a \tool{strings} y a los
+        descompiladores (T3 pasa de 2 a 1), pero no a la ejecución: el programa los descifra
+        en memoria y los imprime (\tool{gdb}, ficha \texttt{D/gdb}).
+  \item \textbf{Anti-debug e integridad (L4).} Corta el análisis dinámico (código 10) hasta que
+        se neutraliza; a la vez, las propias cadenas de la protección la delatan (T12).
+  \item \textbf{UPX (\Lc{}).} Agrega un paso (\texttt{upx -d}), pero se anuncia a sí mismo con su
+        firma.
+\end{itemize}
+Ninguna capa hizo imposible el análisis: cada una lo encareció y obligó a cambiar de
+herramienta o de técnica.
+\end{interpretacion}
+
+\subsection{Debilidades intencionales confirmadas}\label{sec:intencionales}
+
+\begin{resultado}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Licencia local.} En L0 se recuperó el algoritmo completo de validación
+        (Listado~\ref{lst:t9}) y se demostró un bypass reproducible (Listado~\ref{lst:bypass}).
+  \item \textbf{Protecciones neutralizables.} El anti-debug de E se neutralizó redirigiendo la
+        cadena \texttt{/proc/self/status} a un archivo propio con \texttt{TracerPid: 0}
+        (ficha \texttt{E/gdb}, T12), y F se desempacó con \texttt{upx -d}.
+\end{itemize}
+\end{resultado}
+
+\begin{interpretacion}
+Una licencia que se valida solo dentro del binario no puede impedir el keygen ni el bypass:
+quien recupera el algoritmo puede generar claves, y quien encuentra la rutina puede saltársela.
+Las protecciones de L4 y \Lc{} son barreras de costo, no de imposibilidad, como se previó en el
+diseño.
+\end{interpretacion}
+
+\subsection{Debilidades de implementación (M1--M5)}\label{sec:m1m5}
+
+El contraste también dejó cinco debilidades de \textbf{implementación} que no forman parte del
+diseño intencional. No se corrigieron, porque el código debe seguir siendo el de los binarios
+analizados. Las líneas citadas son del tag \texttt{src-v2}. La Tabla~\ref{tab:m1m5} indica en
+qué se apoya cada una.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Base de cada debilidad de implementación}\label{tab:m1m5}
+\begin{tabular}{p{4.4cm}p{2.6cm}p{3.2cm}p{3.6cm}}
+\toprule
+\textbf{Debilidad} & \textbf{Comprobada en el código} & \textbf{Observada en los binarios} & \textbf{Sin reproducir (razonamiento)}\\
+\midrule
+M1. Ctrl-C deja la terminal sin eco & Sí & No & El efecto en la terminal\\
+M2. Anti-debug revisado una sola vez & Sí & Sí (\texttt{E/gdb}, \texttt{F/gdb}) & El \texttt{gdb -p} tardío\\
+M3. Integridad por suma de bytes & Sí & No & El parche que conserva la suma\\
+M4. Cadenas descifradas en el heap & Sí & Sí (\texttt{D/gdb}, T3) & ---\\
+M5. Escritura sin \texttt{fsync} del directorio ni bloqueo & Sí & No & El corte de energía y la escritura concurrente\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{M1. Ctrl-C deja la terminal sin eco.}
+\texttt{read\_tty} apaga el eco antes del prompt y lo restaura al terminar la lectura. El
+propio código documenta el límite y delega su manejo en \texttt{main.c}
+(Listado~\ref{lst:m1}), pero \texttt{main.c} no instala ningún manejador (no hay
+\texttt{signal} ni \texttt{sigaction}). \emph{Impacto:} bajo; la terminal queda sin eco hasta un
+\texttt{reset}, sin exponer secretos. \emph{Solución futura:} un manejador con
+\texttt{sigaction} que restaure el \texttt{termios} guardado.
+
+\begin{lstlisting}[language=C, caption={src/auth.c:79-82}, label=lst:m1]
+/* Lee del terminal sin eco. El eco se apaga antes de mostrar el prompt, así lo que se escriba
+   después del prompt nunca se ve, y se restaura siempre, también si la lectura falla.
+   Límite conocido: un Ctrl-C durante el prompt mata el proceso con el eco apagado; si hace falta,
+   lo maneja main.c (#8) con un manejador de SIGINT. */
+\end{lstlisting}
+
+\paragraph{M2. El anti-debug revisa \texttt{TracerPid} una sola vez.}
+\texttt{sv\_harden\_init} lee \texttt{/proc/self/status} solo al arrancar
+(Listado~\ref{lst:m2m3}). La neutralización está registrada en las fichas \texttt{E/gdb} y
+\texttt{F/gdb}. \emph{Impacto:} medio; un depurador que se adjunta después no se detecta, y basta
+falsear una única lectura para evadirlo. \emph{Solución futura:} comprobaciones repetidas en
+puntos sensibles y \texttt{ptrace(PTRACE\_TRACEME)} como segunda señal.
+
+\paragraph{M3. El checksum de integridad es una suma de bytes.}
+\texttt{sv\_integrity\_ok} suma los bytes de \texttt{.text} y compara con el valor guardado
+(Listado~\ref{lst:m2m3}). \emph{Impacto:} medio. \emph{Solución futura:} un hash criptográfico
+(BLAKE2b de libsodium) o una firma verificada fuera del binario.
+
+\begin{hipotesis}
+Un parche que conserve la suma, o que también reescriba el bloque \texttt{sv\_integrity}
+(localizable por su \emph{magic} visible \texttt{HRDN-INTEGRITY}), pasaría la verificación. Es un
+razonamiento sobre el código: ese parche no se construyó.
+\end{hipotesis}
+
+\begin{lstlisting}[language=C, caption={src/harden.c:47-63 (M2 y M3)}, label=lst:m2m3]
+void sv_harden_init(void)
+{
+    if (sv_being_traced()) {
+        _exit(SV_ERR_TAMPER);   /* sin mensaje explicativo (C2) */
+    }
+}
+
+int sv_integrity_ok(void)
+{
+    const unsigned char *p = (const unsigned char *)sv_integrity.text_addr;
+    unsigned long size = sv_integrity.text_size;
+    unsigned long suma = 0;
+    for (unsigned long i = 0; i < size; i++) {
+        suma += p[i];
+    }
+    return suma == sv_integrity.text_sum;
+}
+\end{lstlisting}
+
+\paragraph{M4. Las cadenas descifradas quedan en claro en el heap.}
+En L3 en adelante, cada cadena se descifra una vez y se guarda en un búfer de \texttt{malloc}
+hasta el fin del proceso (Listado~\ref{lst:m4}). La ficha \texttt{D/gdb} (T3) muestra que en
+ejecución los mensajes salen en claro aunque \tool{strings} no los vea. \emph{Impacto:} medio
+para L3; un volcado de memoria recupera los textos sin conocer el esquema de cifrado.
+\emph{Solución futura:} descifrar en un búfer temporal y borrarlo con \texttt{sodium\_memzero}
+tras usarlo.
+
+\begin{lstlisting}[language=C, caption={src/sv\_strings.c:29-38}, label=lst:m4]
+    char *buf = malloc((size_t)len + 1u);
+    if (buf == NULL) {
+        return "";
+    }
+    for (unsigned j = 0; j < len; j++) {
+        buf[j] = (char)(sv_obf_table[id].data[j] ^ sv_obf_key[(inicio + j) % SV_OBF_KEYLEN]);
+    }
+    buf[len] = '\0';
+    sv_cache[id] = buf;
+    return sv_cache[id];
+\end{lstlisting}
+
+\paragraph{M5. Escritura sin \texttt{fsync} del directorio y sin bloqueo.}
+\texttt{sv\_storage\_save} escribe un temporal, hace \texttt{fsync} del archivo y lo renombra
+(\texttt{src/storage.c:207} y \texttt{:369}), pero no sincroniza el directorio ni toma un
+\texttt{flock}. \emph{Impacto:} bajo. \emph{Solución futura:} \texttt{fsync} del directorio
+tras el \texttt{rename} y un \texttt{flock} exclusivo durante la escritura.
+
+\begin{hipotesis}
+Ante un corte de energía justo después del \texttt{rename}, el cambio de nombre podría no
+persistir (quedaría la versión anterior, íntegra); si dos procesos escriben a la vez, ganaría el
+último y se perdería la otra entrada, sin corrupción. Es un razonamiento sobre el código, no
+reproducido.
+\end{hipotesis}

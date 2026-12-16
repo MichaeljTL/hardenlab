@@ -1,0 +1,101 @@
+\section{Funciones de la aplicación}\label{sec:funciones}
+
+\subsection{Interfaz de línea de comandos}
+
+SecVault se invoca como \texttt{secvault [-{}-password-stdin] <comando> [argumentos]}. Los datos
+van a \texttt{stdout}, los mensajes a \texttt{stderr} y el código de salida indica el
+resultado. La Tabla~\ref{tab:comandos} resume los ocho comandos.
+
+\begin{table}[H]
+\centering
+\caption{Comandos de SecVault}\label{tab:comandos}
+\begin{tabular}{p{7.4cm}p{6.6cm}}
+\toprule
+\textbf{Comando} & \textbf{Función}\\
+\midrule
+\texttt{init <archivo>} & Crea una bóveda vacía protegida por la contraseña maestra.\\
+\texttt{add <archivo> <sitio> <usuario> [-{}-gen N]} & Agrega una entrada; con
+\texttt{-{}-gen} la contraseña se genera.\\
+\texttt{get <archivo> <sitio>} & Devuelve \texttt{usuario\textbackslash tcontraseña}.\\
+\texttt{list <archivo>} & Una línea por entrada: sitio, usuario y fecha.\\
+\texttt{rm <archivo> <sitio>} & Elimina la entrada.\\
+\texttt{gen [N] [-{}-no-symbols]} & Genera una contraseña aleatoria (20 caracteres por
+defecto).\\
+\texttt{activate <archivo> <CLAVE>} & Activa la licencia Premium.\\
+\texttt{-{}-version} & Muestra \texttt{secvault 1.0}.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Códigos de salida}
+
+\begin{table}[H]
+\centering
+\caption{Códigos de salida (tipo \texttt{sv\_status})}\label{tab:codigos}
+\begin{tabular}{clcl}
+\toprule
+\textbf{Código} & \textbf{Significado} & \textbf{Código} & \textbf{Significado}\\
+\midrule
+0 & Éxito & 6 & Bóveda llena\\
+1 & Argumento inválido o error de uso & 7 & El sitio no existe\\
+2 & Error de lectura o escritura & 8 & El sitio o el archivo ya existe\\
+3 & Archivo \texttt{.svlt} mal formado & 9 & Clave de licencia inválida\\
+4 & Contraseña incorrecta o archivo alterado & 10 & Depurador o modificación (L4 y \Lc{})\\
+5 & Fallo interno de libsodium & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los códigos 9 y 10 reaparecen en los resultados: el 9 es la respuesta a una clave de licencia
+inválida y el 10 (\texttt{TAMPER}) es la salida del anti-debug de L4 y \Lc{}.
+
+\subsection{Ejemplo de uso}
+
+El Listado~\ref{lst:sesion} es una sesión real ejecutada en Kali Linux sobre el binario L0
+(informe de avance, 10 de diciembre de 2026). Recorre los comandos principales y muestra el
+código de salida de cada uno.
+
+\begin{lstlisting}[language=bash, caption={Sesión real de SecVault en Kali Linux (binario L0)}, label=lst:sesion]
+$ secvault --version
+secvault 1.0
+[código 0]
+$ printf 'maestra\n' | secvault --password-stdin init demo.svlt
+[código 0]
+$ printf 'maestra\nclave-github\n' | secvault --password-stdin add demo.svlt github ana
+[código 0]
+$ printf 'maestra\n' | secvault --password-stdin add demo.svlt correo ana --gen 24
+[código 0]
+$ printf 'maestra\n' | secvault --password-stdin list demo.svlt
+github  ana     1796925554
+correo  ana     1796925554
+[código 0]
+$ printf 'maestra\n' | secvault --password-stdin get demo.svlt github
+ana     clave-github
+[código 0]
+$ printf 'incorrecta\n' | secvault --password-stdin get demo.svlt github
+Contraseña incorrecta o archivo dañado
+[código 4]
+$ secvault gen 16 --no-symbols
+b9coL8a0IGfKJN6Z
+[código 0]
+$ printf 'maestra\n' | secvault --password-stdin activate demo.svlt AAAA-AAAA-AAAA-AAAA
+Clave de licencia inválida
+[código 9]
+\end{lstlisting}
+
+\subsection{Archivo resultante}
+
+El archivo creado tiene permisos \texttt{0600} y empieza con la cabecera de la
+Tabla~\ref{tab:svlt}: el \emph{magic} \texttt{SVLT} (\texttt{53 56 4c 54}), la versión y el KDF
+(\texttt{01 01}), la sal y el nonce aleatorios, y \texttt{ct\_len} = \texttt{0x228} = 552 bytes
+(52 + 552 = 604 bytes en total).
+
+\begin{lstlisting}[language=bash, caption={Permisos y primeros 64 bytes del archivo de bóveda}, label=lst:svlt]
+$ ls -l demo.svlt
+-rw------- 604 demo.svlt
+$ od -A d -t x1 -N 64 demo.svlt
+0000000 53 56 4c 54 01 01 00 00 54 2d 43 64 a4 bb 0e 5a
+0000016 15 ed 61 0c 77 56 e9 d1 8f c1 70 dd c2 9c b4 c6
+0000032 9e 2d 46 b4 1d d6 43 80 c6 fe 0f bf 95 9a 43 ce
+0000048 28 02 00 00 69 4a 00 ff 2d ac 1f 50 e9 2a ed 1b
+\end{lstlisting}

@@ -1,0 +1,86 @@
+\section{Puntajes completos de las 60 fichas}\label{anx:puntajes}
+
+Puntaje de cada objetivo (T1--T12) por herramienta y nivel, y porcentaje resultante (\%). Tabla
+generada a partir de \texttt{analysis/matrix.csv}. $^{\ast}$: objetivo mal interpretado.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{l*{12}{c}c}
+\caption{Puntajes por ficha}\label{tab:puntajes}\\
+\toprule
+\textbf{Herramienta} & T1 & T2 & T3 & T4 & T5 & T6 & T7 & T8 & T9 & T10 & T11 & T12 & \textbf{\%}\\
+\endfirsthead
+\toprule
+\textbf{Herramienta} & T1 & T2 & T3 & T4 & T5 & T6 & T7 & T8 & T9 & T10 & T11 & T12 & \textbf{\%}\\
+\endhead
+\bottomrule
+\endfoot
+% Filas generadas desde analysis/matrix.csv
+\midrule\multicolumn{14}{l}{\textbf{L0 (binario B)}}\\
+\tool{file} & 1 & 1 & na & na & na & na & na & na & na & na & na & 1 & 50\\
+\tool{readelf} & 2 & 2 & na & na & 1 & 2 & 2 & 1 & na & na & 1 & 1 & 75\\
+\tool{objdump} & 1 & 1 & na & na & 1 & 1 & 2 & 0 & 0 & na & 1 & 1 & 44\\
+\tool{strings} & na & 1 & 2 & 1 & 1 & na & 2 & 1 & na & na & na & 0 & 57\\
+\tool{binwalk} & 1 & na & na & na & na & na & na & na & na & na & na & 1 & 50\\
+\tool{ghidra} & 2 & 2 & 2 & 1 & 2 & 2 & 2 & 1 & 2 & 1 & 1 & 1 & 79\\
+\tool{radare2} & 2 & 2 & 2 & 1 & 2 & 1 & 2 & 1 & 2 & 1 & 1 & 1 & 75\\
+\tool{gdb} & 1 & 0 & 1 & 0 & 2 & 1 & 0 & 0 & 1 & 2 & 1 & 1 & 42\\
+\tool{strace} & na & 1 & na & 1 & na & na & na & 1 & na & na & 1 & 1 & 50\\
+\tool{ltrace} & na & 1 & na & na & na & na & 2 & na & na & na & 1 & na & 67\\
+\midrule\multicolumn{14}{l}{\textbf{L1 (binario A)}}\\
+\tool{file} & 1 & 1 & na & na & na & na & na & na & na & na & na & 1 & 50\\
+\tool{readelf} & 2 & 2 & na & na & 0 & 0 & 2 & 0 & na & na & 0 & 1 & 44\\
+\tool{objdump} & 1 & 1 & na & na & 0 & 0 & 2 & 0 & 0 & na & 1 & 1 & 33\\
+\tool{strings} & na & 1 & 2 & 1 & na & na & 2 & 1 & na & na & na & 0 & 58\\
+\tool{binwalk} & 1 & na & na & na & na & na & na & na & na & na & na & 1 & 50\\
+\tool{ghidra} & 1 & 2 & 2 & 1 & 0 & 0 & 2 & 0 & 0 & 0 & 0 & 1 & 38\\
+\tool{radare2} & 1 & 2 & 2 & 1 & 0 & 0 & 2 & 0 & 0 & 0 & 1 & 1 & 42\\
+\tool{gdb} & 1 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 1 & 1 & 21\\
+\tool{strace} & na & 1 & na & 1 & na & na & na & 1 & na & na & 1 & 1 & 50\\
+\tool{ltrace} & na & 1 & na & na & na & na & 2 & na & na & na & 1 & na & 67\\
+\midrule\multicolumn{14}{l}{\textbf{L2 (binario C)}}\\
+\tool{file} & 1 & 1 & na & na & na & na & na & na & na & na & na & 1 & 50\\
+\tool{readelf} & 2 & 1 & na & na & 0 & 0 & 0 & 0 & na & na & 0 & 1 & 25\\
+\tool{objdump} & 1 & 0 & na & na & 0 & 0 & 0 & na & 0 & na & 1 & 1 & 19\\
+\tool{strings} & na & 0 & 2 & 1 & na & na & 0 & 1 & na & na & na & 0 & 33\\
+\tool{binwalk} & 1 & na & na & na & na & na & na & na & na & na & na & 1$^{\ast}$ & 50\\
+\tool{ghidra} & 1 & 0 & 2 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 21\\
+\tool{radare2} & 1 & 0 & 2 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 25\\
+\tool{gdb} & 1 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 1 & 1 & 21\\
+\tool{strace} & 1 & 1 & na & 1 & na & na & na & 1 & na & na & 1 & 1 & 50\\
+\tool{ltrace} & na & 1 & na & na & na & na & 0 & na & na & na & na & na & 25\\
+\midrule\multicolumn{14}{l}{\textbf{L3 (binario D)}}\\
+\tool{file} & 1 & 1 & na & na & na & na & na & na & na & na & na & 1 & 50\\
+\tool{readelf} & 2 & 1 & na & na & 0 & 0 & 0 & 0 & na & na & 0 & 1 & 25\\
+\tool{objdump} & 1 & 0 & na & na & 0 & 0 & 0 & na & 0 & na & 1 & 1 & 19\\
+\tool{strings} & na & 0 & 0 & 1 & na & na & 0 & 1 & na & na & na & 1 & 25\\
+\tool{binwalk} & 1 & na & na & na & na & na & na & na & na & na & na & 1$^{\ast}$ & 50\\
+\tool{ghidra} & 1 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 12\\
+\tool{radare2} & 1 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 17\\
+\tool{gdb} & 1 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 1 & 1 & 21\\
+\tool{strace} & 1 & 1 & na & 1 & na & na & na & 1 & na & na & 1 & 1 & 50\\
+\tool{ltrace} & na & 1 & na & na & na & na & 0 & na & na & na & na & na & 25\\
+\midrule\multicolumn{14}{l}{\textbf{L4 (binario E)}}\\
+\tool{file} & 1 & 1 & na & na & na & na & na & na & na & na & na & 1 & 50\\
+\tool{readelf} & 2 & 1 & na & na & 0 & 0 & 0 & 0 & na & na & 0 & 1 & 25\\
+\tool{objdump} & 1 & 0 & na & na & 0 & 0 & 0 & na & 0 & na & 1 & 1 & 19\\
+\tool{strings} & na & 0 & 0 & 1 & na & na & 0 & 1 & na & na & na & 1 & 25\\
+\tool{binwalk} & 1 & na & na & na & na & na & na & na & na & na & na & 1$^{\ast}$ & 50\\
+\tool{ghidra} & 1 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 12\\
+\tool{radare2} & 1 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 17\\
+\tool{gdb} & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 2 & 17\\
+\tool{strace} & 1 & 1 & na & 0 & na & na & na & 0 & na & na & 0 & 1 & 25\\
+\tool{ltrace} & na & 1 & na & na & na & na & 0 & na & na & na & na & na & 25\\
+\midrule\multicolumn{14}{l}{\textbf{\Lc{} (binario F)}}\\
+\tool{file} & 1 & na & na & na & na & na & na & na & na & na & na & 1 & 50\\
+\tool{readelf} & 1 & 0 & na & na & 0 & 0 & 0 & na & na & na & na & 1 & 17\\
+\tool{objdump} & 1 & 0 & na & na & 0 & 0 & 0 & na & na & na & 0 & 1 & 14\\
+\tool{strings} & na & 0 & 0 & 1 & na & na & 0 & 1 & na & na & na & 2 & 33\\
+\tool{binwalk} & 1 & na & na & na & na & na & na & na & na & na & na & 1 & 50\\
+\tool{ghidra} & 1 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 12\\
+\tool{radare2} & 1 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 17\\
+\tool{gdb} & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 1 & 12\\
+\tool{strace} & 1 & 1 & na & 0 & na & na & na & 0 & na & na & 0 & 1 & 25\\
+\tool{ltrace} & na & 1 & na & na & na & na & 0 & na & na & na & na & na & 25\\
+\end{longtable}
+}

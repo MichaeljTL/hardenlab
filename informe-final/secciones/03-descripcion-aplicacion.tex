@@ -1,0 +1,101 @@
+\section{Descripción de la aplicación}\label{sec:aplicacion}
+
+\subsection{Qué es SecVault}
+
+SecVault es un gestor de contraseñas de línea de comandos escrito en \textbf{C11}. Guarda las
+credenciales de varios sitios (sitio, usuario y contraseña) en un único archivo cifrado,
+protegido por una contraseña maestra. Toda la criptografía se delega en la biblioteca
+\textbf{libsodium}~\citep{libsodium}. La aplicación se escribió para este trabajo y tiene la
+funcionalidad suficiente para que el análisis de ingeniería inversa sea interesante: cifrado,
+un formato de archivo propio, estructuras de datos y un algoritmo de licencia no documentado.
+
+\subsection{Arquitectura y módulos}
+
+El código está dividido en módulos con una responsabilidad cada uno
+(Tabla~\ref{tab:modulos}). El programa principal (\texttt{main.c}) los une en la interfaz de
+línea de comandos que se describe en la sección~\ref{sec:funciones}. Dos módulos más,
+\texttt{harden.c} y \texttt{sv\_strings.c}, solo se activan en los niveles altos de
+protección (§\ref{sec:niveles}).
+
+\begin{table}[H]
+\centering
+\caption{Módulos de SecVault y su funcionalidad}\label{tab:modulos}
+\begin{tabular}{p{2.3cm}p{11.8cm}}
+\toprule
+\textbf{Módulo} & \textbf{Funcionalidad}\\
+\midrule
+\texttt{auth} & Lee la contraseña maestra sin eco desde el terminal y deriva una clave de 32
+bytes con \textbf{Argon2id} (2 iteraciones, 64 MiB de memoria).\\
+\texttt{vault} & Bóveda en memoria: agregar, buscar y eliminar entradas (sitio, usuario,
+contraseña y fecha de creación). Admite 10 entradas sin licencia y 128 con licencia.\\
+\texttt{storage} & Persistencia en un archivo \texttt{.svlt} cifrado con
+\textbf{XChaCha20-Poly1305}. La cabecera se autentica como dato adicional (AAD), así que una
+alteración del archivo se detecta. La escritura usa un temporal con permisos 0600 que luego se
+renombra.\\
+\texttt{pwgen} & Generador de contraseñas aleatorias de 8 a 127 caracteres, con o sin
+símbolos.\\
+\texttt{license} & Validación de una clave Premium con formato \texttt{XXXX-XXXX-XXXX-XXXX}.\\
+\texttt{harden} & (L4 y \Lc{}) Anti-depuración por \texttt{TracerPid} y comprobación de
+integridad de la sección \texttt{.text}.\\
+\texttt{sv\_strings} & (L3 en adelante) Descifrado de las cadenas de la interfaz en tiempo de
+ejecución.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Criptografía}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Derivación de clave (KDF):} \texttt{crypto\_pwhash} de libsodium con el
+        algoritmo Argon2id~\citep{rfc9106}, a partir de la contraseña maestra y una sal
+        aleatoria. La contraseña maestra nunca se guarda.
+  \item \textbf{Cifrado autenticado (AEAD):} XChaCha20-Poly1305
+        (\texttt{crypto\_aead\_xchacha20poly1305\_ietf}), que cifra y autentica el contenido.
+  \item \textbf{Manejo de secretos:} los secretos nunca se pasan como argumentos ni por
+        variables de entorno. Se leen del terminal sin eco, o de \texttt{stdin} con la opción
+        \texttt{-{}-password-stdin}, y en memoria se guardan en zonas reservadas con
+        \texttt{sodium\_malloc}.
+\end{itemize}
+
+\subsection{Formato del archivo \texttt{.svlt}}
+
+\begin{table}[H]
+\centering
+\caption{Cabecera del archivo \texttt{.svlt} (enteros en little-endian)}\label{tab:svlt}
+\begin{tabular}{cclp{6.4cm}}
+\toprule
+\textbf{Offset} & \textbf{Tamaño} & \textbf{Campo} & \textbf{Contenido}\\
+\midrule
+0 & 4 & magic & \texttt{"SVLT"}\\
+4 & 1 & version & 1\\
+5 & 1 & kdf\_id & 1 = Argon2id\\
+6 & 2 & reserved & 0\\
+8 & 16 & salt & Aleatoria, para Argon2id\\
+24 & 24 & nonce & Aleatorio, para XChaCha20-Poly1305\\
+48 & 4 & ct\_len & Longitud del bloque cifrado (incluye el tag de 16 bytes)\\
+52 & ct\_len & ciphertext & Entradas cifradas y autenticadas\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Antes de descifrar se valida el tamaño, el \emph{magic}, la versión y la longitud; después,
+la cantidad de entradas y que cada texto termine en \texttt{'\textbackslash 0'}. Un archivo
+alterado se rechaza con un código de error.
+
+\subsection{Estructuras en memoria}
+
+La bóveda se representa con dos estructuras. \texttt{sv\_entry} (264 bytes) guarda una
+credencial: \texttt{site[64]}, \texttt{user[64]}, \texttt{pass[128]} y \texttt{created\_at}
+(entero de 64 bits). \texttt{sv\_vault} (33\,800 bytes) contiene el contador de entradas, la
+bandera \texttt{premium} y un arreglo de 128 \texttt{sv\_entry}. Recuperar estas dos
+estructuras con sus campos y tamaños es el objetivo T6 (§\ref{sec:objetivos-t}).
+
+\subsection{La licencia Premium: debilidad intencional}\label{sec:licencia}
+
+La licencia se valida \textbf{localmente}, sin ningún servidor: el programa comprueba una
+suma de control sobre los caracteres de la clave. El módulo se incluyó a propósito, porque es
+un algoritmo propio cuya lógica no estaba documentada para los analistas y permite medir si
+las herramientas logran reconstruir un algoritmo desde el ejecutable. Como no hay una
+verificación externa, quien recupere el algoritmo puede escribir un generador de claves
+(\emph{keygen}), y quien encuentre la rutina puede saltársela (\emph{bypass}). Lo que se logró
+recuperar se presenta en la sección~\ref{sec:res-licencia}.

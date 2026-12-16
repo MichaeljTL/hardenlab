@@ -1,0 +1,275 @@
+\section{Resultados}\label{sec:resultados}
+
+Esta sección presenta solo lo observado: primero, un resultado representativo de cada
+herramienta, con una captura de su salida real; después, la matriz que resume las 720 celdas
+puntuadas. La explicación de las causas se deja para la sección~\ref{sec:comparacion}. El
+detalle completo de cada ficha está en el repositorio (\texttt{analysis/<etiqueta>/<herramienta>.md})
+y los puntajes de las 60 fichas, en el Anexo~\ref{anx:puntajes}.
+
+\subsection{Resultados por herramienta}\label{sec:res-herramienta}
+
+Cada subsección indica sobre qué binario se tomó la captura y en qué niveles cambió lo que la
+herramienta pudo recuperar. Entre paréntesis, el porcentaje de la herramienta en cada nivel
+(Tabla~\ref{tab:matriz}).
+
+\subsubsection{\texttt{file}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{F/img/file.png}
+\caption{\tool{file} sobre F (\Lc{}): el ``no section header'' delata el empaquetado}\label{fig:file}
+\end{figure}
+
+\begin{resultado}
+\tool{file} identifica en una línea el formato (ELF de 64 bits), la arquitectura (x86-64), el
+tipo de enlazado y si el binario conserva símbolos. En F muestra el síntoma del empaquetado UPX:
+\emph{``no section header''}. Su porcentaje es 50\,\% en los seis niveles.
+\end{resultado}
+
+\subsubsection{\texttt{readelf}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{B/img/readelf.png}
+\caption{\tool{readelf} sobre B (L0): bibliotecas \texttt{NEEDED} y secciones DWARF}\label{fig:readelf}
+\end{figure}
+
+\begin{resultado}
+En B (L0), \tool{readelf} nombra las bibliotecas (\texttt{libsodium.so.26}, \texttt{libc.so.6}),
+muestra NX y RELRO, y lista las secciones \texttt{.debug\_*} y la tabla \texttt{.symtab} con
+todas las funciones propias (75\,\%). En A (L1) ya no hay símbolos propios (44\,\%). En los
+binarios estáticos (L2 en adelante) desaparecen las entradas \texttt{NEEDED} (25\,\%), y en
+F (\Lc{}) solo quedan las cabeceras del empaquetado (17\,\%).
+\end{resultado}
+
+\subsubsection{\texttt{objdump}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{A/img/objdump.png}
+\caption{\tool{objdump} \texttt{-f} sobre A (L1): formato y flags del ELF}\label{fig:objdump}
+\end{figure}
+
+\begin{resultado}
+\tool{objdump} da el formato y, en binarios con símbolos, el desensamblado con nombres (44\,\%
+en L0). En los binarios sin símbolos lista 0 funciones propias, pero en los dinámicos sus
+llamadas \texttt{@plt} muestran las primitivas de libsodium (33\,\% en L1). En los estáticos baja
+a 19\,\% y en \Lc{} a 14\,\%.
+\end{resultado}
+
+\subsubsection{\texttt{strings}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{C/img/strings.png}
+\caption{\tool{strings} sobre C (L2): los 8 comandos y los mensajes en claro}\label{fig:strings}
+\end{figure}
+
+\begin{resultado}
+En L0--L2, \tool{strings} recupera los ocho comandos y los mensajes de la interfaz en claro,
+incluidos los acentuados (57\,\%, 58\,\% y 33\,\%). En L3 y L4 las cadenas de la interfaz ya
+no aparecen (25\,\%). En \Lc{} vuelve a subir a 33\,\% por un único objetivo, T12
+(§\ref{sec:res-strings-t12}).
+\end{resultado}
+
+\subsubsection{\texttt{binwalk}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{F/img/binwalk.png}
+\caption{\tool{binwalk} sobre F (\Lc{}): entropía alta y copyright de UPX}\label{fig:binwalk}
+\end{figure}
+
+\begin{resultado}
+En F, \tool{binwalk} encuentra entropía alta y uniforme y el copyright de \textbf{UPX 4.24}. En
+los demás binarios la entropía es baja. En C, D y E (L2--L4) reporta firmas de formatos que no
+existen en SecVault (§\ref{sec:res-misread}). Su porcentaje es 50\,\% en los seis niveles.
+\end{resultado}
+
+\subsubsection{Ghidra}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{B/img/ghidra.png}
+\caption{Ghidra (\texttt{analyzeHeadless}) sobre B: descompilación de la licencia}\label{fig:ghidra}
+\end{figure}
+
+\begin{resultado}
+Sobre B (L0, con DWARF), Ghidra reconstruye las dos estructuras con sus campos y tamaños y
+descompila completo el algoritmo de la licencia (79\,\%). Sin símbolos (A, L1) baja a 38\,\%;
+con enlazado estático (C, L2), a 21\,\%; y desde el cifrado de cadenas (L3) se queda en
+12\,\%.
+\end{resultado}
+
+\subsubsection{radare2}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{B/img/radare2.png}
+\caption{radare2 sobre B: pseudocódigo de \texttt{sv\_license\_check}}\label{fig:radare2}
+\end{figure}
+
+\begin{resultado}
+radare2 confirma el mismo algoritmo de licencia con \texttt{pdc} (75\,\% en L0). Sobre los
+binarios estáticos, el análisis completo (\texttt{aaa}) superó los 240 segundos y se usaron
+comandos ligeros, que no nombran funciones (25\,\% en L2; 17\,\% de L3 a \Lc{}).
+\end{resultado}
+
+\subsubsection{\texttt{gdb}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{B/img/gdb.png}
+\caption{\tool{gdb}: bypass de la licencia en B (``Licencia Premium activada'')}\label{fig:gdb}
+\end{figure}
+
+\begin{resultado}
+\tool{gdb} logra el bypass de la licencia en B: forzando que \texttt{sv\_license\_check}
+devuelva \texttt{SV\_OK}, el programa activa Premium con una clave inválida (§\ref{sec:res-licencia}).
+En D (L3), al ejecutarse, el programa imprime en claro los mensajes que \tool{strings} no ve.
+En E y F termina con el código 10 hasta que se neutraliza el anti-debug. Su porcentaje baja de
+42\,\% en L0 a 12\,\% en \Lc{}.
+\end{resultado}
+
+\subsubsection{\texttt{strace}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{E/img/strace.png}
+\caption{\tool{strace} sobre E (L4): anti-debug por \texttt{/proc/self/status} y salida 10}\label{fig:strace}
+\end{figure}
+
+\begin{resultado}
+En L0--L3, \tool{strace} muestra las rutas y la E/S del archivo de bóveda (50\,\%). En E
+(L4), el proceso abre \texttt{/proc/self/status}, detecta el trazador y termina con el
+código 10 (\texttt{TAMPER}), sin llegar a la E/S de la bóveda (25\,\% en L4 y \Lc{}).
+\end{resultado}
+
+\subsubsection{\texttt{ltrace}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{B/img/ltrace.png}
+\caption{\tool{ltrace} sobre B: uso de libsodium en ejecución}\label{fig:ltrace}
+\end{figure}
+
+\begin{resultado}
+En los binarios dinámicos (L0 y L1), \tool{ltrace} muestra en vivo las llamadas a libsodium
+(\texttt{sodium\_init}, \texttt{crypto\_pwhash} y el AEAD), con 67\,\%. En los estáticos falla con
+\emph{``Couldn't find .dynsym or .dynstr''} (25\,\%).
+\end{resultado}
+
+\subsection{Matriz de recuperación}\label{sec:res-matriz}
+
+La Tabla~\ref{tab:matriz} resume las 60 fichas: cada celda es el porcentaje obtenido por una
+herramienta en un nivel, calculado como se explica en la sección~\ref{sec:escala}. El color
+más intenso indica más información recuperada.
+
+\begin{table}[H]
+\centering
+\caption{Recuperación por herramienta y nivel (porcentaje sobre el máximo, sin contar
+\texttt{na}). $^{\ast}$: la celda contiene un objetivo mal interpretado}\label{tab:matriz}
+\renewcommand{\arraystretch}{1.25}
+\input{tablas/matriz}
+\end{table}
+
+\subsection{Recuperado, perdido y mal interpretado por nivel}\label{sec:res-nivel}
+
+\begin{table}[H]
+\centering
+\caption{Celdas evaluadas por nivel (sin \texttt{na}). Recuperado: puntaje 1 o 2; perdido: 0}\label{tab:resumen}
+\begin{tabular}{cccccc}
+\toprule
+\textbf{Nivel} & \textbf{Binario} & \textbf{Evaluado} & \textbf{Recuperado} & \textbf{Perdido} & \textbf{Mal interpretado}\\
+\midrule
+% Filas generadas desde analysis/matrix.csv
+L0 & B & 73 & 66 & 7 & 0\\
+L1 & A & 72 & 45 & 27 & 0\\
+L2 & C & 71 & 35 & 36 & 1\\
+L3 & D & 71 & 33 & 38 & 1\\
+L4 & E & 71 & 28 & 43 & 1\\
+\Lc{} & F & 67 & 25 & 42 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{resultado}
+Las celdas recuperadas bajan en cada nivel: 66 de 73 en L0, 45 de 72 en L1, 35 de 71 en L2,
+33 de 71 en L3, 28 de 71 en L4 y 25 de 67 en \Lc{}.
+\end{resultado}
+
+\subsection{Resultados de los objetivos de la licencia}\label{sec:res-licencia}
+
+\paragraph{T9: algoritmo de la licencia.} Ghidra y radare2 obtuvieron el puntaje completo, solo
+en B (L0); en los demás niveles, ninguna herramienta superó el 0. Según la ficha \texttt{B/ghidra}, la
+clave debe tener 19 caracteres con formato \texttt{XXXX-XXXX-XXXX-XXXX}; cada carácter se
+convierte en un valor \texttt{v[i]}, y la clave es válida si los cuatro últimos valores
+codifican la suma de control de los doce primeros. El Listado~\ref{lst:t9} reproduce la
+evidencia registrada en esa ficha.
+
+\begin{lstlisting}[language=C, caption={Descompilación de la licencia por Ghidra (ficha B/ghidra, T9)}, label=lst:t9]
+sv_status sv_license_check(char *key) {
+  uint v[16];
+  if (parse_key(key,v)==0) return SV_ERR_LICENSE;
+  given = 0;
+  for (i=0xc; i<0x10; i++) given = v[i] + given*0x24;
+  if (given == checksum(v)) return SV_OK;
+  return SV_ERR_LICENSE;
+}
+uint32_t checksum(uint *p){ uint32_t h=0x5ec7a17d;
+  for(i=0;i<0xc;i++) h = h>>5 ^ h*0x1f + p[i]*(i+7); return h%0x19a100; }
+\end{lstlisting}
+
+\paragraph{Keygen verificado.} En la auditoría de cierre se construyó un \emph{keygen} que implementa
+\emph{solo} el algoritmo recuperado en la ficha \texttt{B/ghidra} (semilla \texttt{0x5ec7a17d},
+multiplicador \texttt{0x1f}, módulo \texttt{0x19a100}; \texttt{given} en base \texttt{0x24}; alfabeto
+base-36 \texttt{[0-9A-Z]}). El binario B de la Release (SHA-256 \texttt{a668fe5a\ldots}) \textbf{aceptó}
+la clave generada \texttt{HARD-ENLA-B123-5V3J} (``Licencia Premium activada'', código 0) y rechazó una
+clave inventada (código 9), lo que confirma el puntaje completo de T9 contra el binario.
+
+\paragraph{T10: bypass de la licencia.} \tool{gdb} obtuvo el puntaje completo en B (L0) con el
+script del Listado~\ref{lst:bypass}, que fuerza el retorno de \texttt{sv\_license\_check}: con la
+clave inválida \texttt{AAAA-BBBB-CCCC-DDDD}, el programa responde ``Licencia Premium activada''
+(Figura~\ref{fig:gdb}). En los demás niveles el puntaje máximo de T10 fue 1: las fichas describen
+la técnica, pero la demostración reproducible se hizo sobre B.
+
+\lstinputlisting[firstline=16, caption={Script reproducible del bypass (analysis/B/bypass.gdb, sin la cabecera de comentarios); se ejecuta con \texttt{gdb -q -batch -x bypass.gdb ./secvault-B}}, label=lst:bypass]{../analysis/B/bypass.gdb}
+
+\subsection{Lecturas erróneas detectadas}\label{sec:res-misread}
+
+En la auditoría de cierre se volvió a ejecutar \tool{binwalk} 2.4.3 sobre los binarios C, D y E
+de la Release. El Listado~\ref{lst:binwalk} muestra un extracto de la salida de C.
+
+\begin{lstlisting}[caption={Extracto de binwalk sobre secvault-C (L2): firmas de formatos inexistentes}, label=lst:binwalk]
+DECIMAL       HEXADECIMAL     DESCRIPTION
+--------------------------------------------------------------------------------
+0             0x0             ELF, 64-bit LSB executable, AMD x86-64, version 1 (GNU/Linux)
+455690        0x6F40A         PGP RSA encrypted session key - keyid: 488B 780883E7 RSA (Encrypt or Sign) 1024b
+[...]
+819656        0xC81C8         ESP Image (ESP32): segment count: 3, flash mode: QUIO, flash speed: 40MHz, flash size: 1MB, entry address: 0x0, hash: none
+821120        0xC8780         ESP Image (ESP32): segment count: 4, flash mode: QUIO, flash speed: 40MHz, flash size: 1MB, entry address: 0x0, hash: none
+[...]
+869998        0xD466E         JBOOT STAG header, image id: 0, timestamp 0x2BDC0000, image size: 1048564 bytes, image JBOOT checksum: 0x0, header JBOOT checksum: 0x0
+\end{lstlisting}
+
+\begin{resultado}
+En C, D y E, \tool{binwalk} reporta una ``clave de sesión PGP'' e ``imágenes ESP32'' y, en C,
+además un ``JBOOT STAG header''. SecVault no contiene ninguno de esos formatos. Se registraron
+como objetivo mal interpretado (T12) en las tres fichas. Ningún porcentaje cambió, porque una
+marca de lectura errónea no modifica el puntaje. En cambio, las firmas \texttt{AES S-Box} que
+\tool{binwalk} también señala en C, D y E \emph{sí} son reales: los bytes en esos offsets coinciden con
+las tablas directa e inversa de Rijndael del código criptográfico enlazado, así que ahí la herramienta
+acierta. En F, la firma \texttt{ELF processor-specific} de \texttt{0x110} corresponde a una cabecera ELF
+real (\texttt{7f 45 4c 46}) del stub de UPX, por lo que tampoco es un error: las lecturas erróneas se
+limitan a los formatos PGP, ESP32 y JBOOT.
+\end{resultado}
+
+\subsection{Puntaje de \texttt{strings} en \Lc{}}\label{sec:res-strings-t12}
+
+\begin{resultado}
+\tool{strings} obtiene 33\,\% en \Lc{} y 25\,\% en L4. Las fichas \texttt{E/strings} y
+\texttt{F/strings} tienen puntajes idénticos en todos los objetivos salvo T12: 1 en E, porque
+muestra \texttt{/proc/self/status}, \texttt{TracerPid:} y \texttt{HRDN-INTEGRITY}, y 2 en F,
+porque UPX deja visibles su banner, su copyright y el \emph{magic} \texttt{UPX!}. El criterio de
+ese 2 está en discusión (§\ref{sec:lim-h4}).
+\end{resultado}

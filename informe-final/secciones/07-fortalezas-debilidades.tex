@@ -1,0 +1,34 @@
+\section{Fortalezas y debilidades}\label{sec:fyd}
+
+La Tabla~\ref{tab:fyd} caracteriza cada herramienta según lo observado en este trabajo. La
+última columna remite a la figura de la sección~\ref{sec:resultados} donde está la evidencia.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Fortalezas y debilidades observadas por herramienta}\label{tab:fyd}
+\begin{tabular}{p{1.6cm}p{5.9cm}p{5.9cm}c}
+\toprule
+\textbf{Herramienta} & \textbf{Fortalezas} & \textbf{Debilidades} & \textbf{Evid.}\\
+\midrule
+\tool{file} & Identificación instantánea; delata el empaquetado (``no section header''). & Solo da información de alto nivel; no nombra bibliotecas ni inspecciona el contenido. & \ref{fig:file}\\
+\tool{readelf} & La más completa en estático: bibliotecas, secciones, NX/RELRO y DWARF. & Pierde casi todo con enlazado estático (sin \texttt{NEEDED}) y \emph{strip} (sin símbolos). & \ref{fig:readelf}\\
+\tool{objdump} & Desensamblado y flags; las llamadas \texttt{@plt} revelan la criptografía en binarios dinámicos. & Sin símbolos, el flujo no es legible; no resuelve funciones en estáticos. & \ref{fig:objdump}\\
+\tool{strings} & Recupera comandos y mensajes en claro (L0--L2); es rápida. & Ciega ante el cifrado de cadenas (L3 en adelante); produce mucho ruido. & \ref{fig:strings}\\
+\tool{binwalk} & Detecta bien el empaquetado (entropía y firma de UPX). & Falsos positivos sobre datos de alta entropía de la libc estática. & \ref{fig:binwalk}\\
+Ghidra & Descompilación legible; reconstruye estructuras y algoritmos si hay DWARF. & Lenta; sin DWARF cae a nombres genéricos (\texttt{FUN\_*}); el anclaje por cadenas falla si están cifradas. & \ref{fig:ghidra}\\
+radare2 & Ágil para cabeceras y cadenas; pseudocódigo con \texttt{pdc}. & El análisis completo es impracticable en estáticos grandes. & \ref{fig:radare2}\\
+\tool{gdb} & Instrumentación total; bypass reproducible; observa el descifrado en vivo. & La frena el anti-debug; sin símbolos hay que ubicar las rutinas a mano. & \ref{fig:gdb}\\
+\tool{strace} & Revela rutas, E/S y, de paso, el anti-debug (\texttt{TracerPid}). & No ve la lógica interna ni las cadenas; se corta ante el anti-debug. & \ref{fig:strace}\\
+\tool{ltrace} & Confirma en vivo las primitivas de libsodium. & No funciona en estáticos ni con anti-debug (usa \texttt{ptrace}). & \ref{fig:ltrace}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{interpretacion}
+Las herramientas estáticas y de descompilación dominan en L0--L1 y se degradan con el enlazado
+estático y el cifrado de cadenas. Las dinámicas son las únicas que superan el cifrado de
+cadenas (basta ejecutar el programa) y las que consiguen el bypass de la licencia, pero caen
+frente al anti-debug hasta que se lo neutraliza. Ninguna familia basta por sí sola: el
+análisis completo necesita combinarlas.
+\end{interpretacion}

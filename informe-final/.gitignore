@@ -1,0 +1,13 @@
+# Auxiliares de compilación de LaTeX (regenerables con pdflatex+bibtex)
+*.aux
+*.log
+*.toc
+*.out
+*.lol
+*.bbl
+*.blg
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+# PDF compilado (se regenera; descomenta para versionarlo como entregable)
+main.pdf

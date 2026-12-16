@@ -1,0 +1,120 @@
+\documentclass{practicaEPCC}
+% Informe final de HardenLab (#20). Compilar desde esta carpeta:
+%   pdflatex main && bibtex main && pdflatex main && pdflatex main
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{caption}
+\usepackage{amsmath,amssymb}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{hyperref}
+
+\AtBeginDocument{\spanishdeactivate{<>}}
+\setcitestyle{numbers,square}
+\hypersetup{colorlinks=true, linkcolor=blue!50!black, urlcolor=blue!50!black,
+            citecolor=blue!50!black}
+\graphicspath{{../analysis/}{figuras/}}
+
+% Caracteres Unicode que pdflatex no trae definidos.
+\DeclareUnicodeCharacter{2032}{\ensuremath{'}}
+\DeclareUnicodeCharacter{03BA}{\ensuremath{\kappa}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+
+% Nivel L5′ (clang -O2 en lugar de O-LLVM).
+\newcommand{\Lc}{L5$'$}
+\newcommand{\tool}[1]{\texttt{#1}}
+
+% Tipos de afirmación: resultado, interpretación e hipótesis no verificada.
+\newtcolorbox{resultado}{colback=blue!3, colframe=blue!45!black, boxrule=0.5pt, arc=1pt,
+  left=4pt, right=4pt, top=2pt, bottom=2pt, fonttitle=\bfseries\small, title=Resultado}
+\newtcolorbox{interpretacion}{colback=gray!5, colframe=gray!55!black, boxrule=0.5pt, arc=1pt,
+  left=4pt, right=4pt, top=2pt, bottom=2pt, fonttitle=\bfseries\small, title=Interpretación}
+\newtcolorbox{hipotesis}{colback=orange!6, colframe=orange!60!black, boxrule=0.5pt, arc=1pt,
+  left=4pt, right=4pt, top=2pt, bottom=2pt, fonttitle=\bfseries\small,
+  title=Hipótesis no verificada}
+
+% Colores de la matriz (rampa azul secuencial: claro = poco recuperado).
+\definecolor{r0}{HTML}{CCE3FD}\definecolor{r1}{HTML}{B6D5F8}\definecolor{r2}{HTML}{9DC8F7}
+\definecolor{r3}{HTML}{84B9F3}\definecolor{r4}{HTML}{6AABF1}\definecolor{r5}{HTML}{519CED}
+\definecolor{r6}{HTML}{338CED}\definecolor{r7}{HTML}{257DE0}\definecolor{r8}{HTML}{2370CD}
+\definecolor{r9}{HTML}{1B64BE}\definecolor{r10}{HTML}{1757AC}
+
+\school{Escuela Profesional de Ciencia de la Computación}
+\course{Tópicos en Ciberseguridad}
+\professor{Rolando Jesús Cárdenas Talavera}
+\title{HardenLab: ingeniería inversa de SecVault\\en seis niveles de protección}
+\author{\large
+\begin{tabular}{ll}
+Cahuana Nina, Melany Maria Cristina & Luis Jimenez, Mariana\\
+Cuela Morales, Andrea & Ticona Larico, Michael\\
+Himan Burgos, Sebastian & Zavalaga Orozco, Rushell
+\end{tabular}}
+\date{17 de diciembre de 2026}
+
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue!65!black},
+    commentstyle=\color{gray},
+    stringstyle=\color{red!65!black},
+    showstringspaces=false,
+    frame=single,
+    rulecolor=\color{gray!60},
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    captionpos=b,
+    tabsize=8,
+    numbers=none,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+             {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {→}{{$\rightarrow$}}1 {Σ}{{$\Sigma$}}1 {κ}{{$\kappa$}}1
+}
+\renewcommand{\lstlistingname}{Listado}
+
+\begin{document}
+\makeCover
+\maketitle
+
+\begin{center}
+Repositorio: \url{https://github.com/MichaeljTL/hardenlab}
+\end{center}
+
+\tableofcontents
+\newpage
+
+\input{secciones/01-introduccion}
+\input{secciones/02-objetivos-alcance}
+\input{secciones/03-descripcion-aplicacion}
+\input{secciones/04-funciones}
+\input{secciones/05-metodologia}
+\input{secciones/06-herramientas}
+\input{secciones/07-fortalezas-debilidades}
+\input{secciones/08-resultados}
+\input{secciones/09-comparacion-codigo}
+\input{secciones/10-limitaciones}
+\input{secciones/11-conclusiones}
+
+\bibliographystyle{plainnat}
+\bibliography{referencias}
+
+\appendix
+\input{anexos/a-puntajes}
+\input{anexos/b-ficha-ejemplo}
+\input{anexos/c-reproducibilidad}
+\input{anexos/d-kappa}
+\input{anexos/e-visor}
+
+\end{document}

@@ -1,0 +1,54 @@
+\section{Herramientas utilizadas}\label{sec:herramientas}
+
+\subsection{Criterios de selección}
+
+Se eligieron las herramientas que recomienda la consigna para ejecutables ELF de Linux, de modo
+que cubrieran los tres ángulos del análisis: \textbf{qué es} el binario (herramientas
+estáticas), \textbf{qué hace} su código (descompilación) y \textbf{qué ocurre al ejecutarlo}
+(herramientas dinámicas). Esa complementariedad permite medir el efecto de cada nivel de
+hardening, porque cada técnica de protección afecta de forma distinta a cada familia.
+
+\subsection{Herramientas y versiones}
+
+La Tabla~\ref{tab:herramientas} lista las diez herramientas con la versión registrada en las
+fichas y su propósito en el análisis.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Herramientas utilizadas, versión y propósito}\label{tab:herramientas}
+\begin{tabular}{p{1.9cm}p{2.1cm}p{2.6cm}p{7.3cm}}
+\toprule
+\textbf{Herramienta} & \textbf{Familia} & \textbf{Versión} & \textbf{Propósito}\\
+\midrule
+\tool{file}~\citep{file} & Estática & 5.47 & Identificación rápida: formato, arquitectura, enlazado, \emph{stripped}.\\
+\tool{readelf}~\citep{binutils} & Estática & binutils 2.47.50 & Cabeceras, secciones, símbolos dinámicos, protecciones y DWARF.\\
+\tool{objdump}~\citep{binutils} & Estática & binutils 2.47.50 & Desensamblado, cabecera y tabla de símbolos.\\
+\tool{strings}~\citep{binutils} & Estática & binutils 2.47.50 & Cadenas en claro: comandos, mensajes y \emph{magic}.\\
+\tool{binwalk}~\citep{binwalk} & Estática & 2.4.3 & Entropía, firmas y detección de empaquetado.\\
+Ghidra~\citep{ghidra} & Descompilación & 12.2 & Descompilación; reconstrucción de funciones, tipos y algoritmos.\\
+radare2~\citep{radare2} & Descompilación & 6.0.5 & Análisis, desensamblado y pseudocódigo (\texttt{pdc}).\\
+\tool{gdb}~\citep{gdb} & Dinámica & 18.1 & Depuración, instrumentación y bypass reproducible.\\
+\tool{strace}~\citep{strace} & Dinámica & 7.3 & Llamadas al sistema: rutas, E/S y anti-debug.\\
+\tool{ltrace}~\citep{ltrace} & Dinámica & 0.7.91 & Llamadas a bibliotecas: uso de libsodium.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Entorno de análisis}
+
+El análisis se ejecutó en Kali Linux (x86-64). Ghidra se usó en modo \emph{headless}
+(\texttt{analyzeHeadless}) con un script en Java, para que su salida quedara como texto en la
+ficha. Para radare2 sobre binarios estáticos se usaron comandos ligeros (\texttt{iI},
+\texttt{iS}, \texttt{ii}, \texttt{izz}), porque el análisis completo excedía el tiempo
+máximo (§\ref{sec:lim-herramientas}).
+
+\subsection{Herramientas auxiliares}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{\texttt{upx -d}}~\citep{upx}: desempaqueta el binario \Lc{} para poder
+        analizarlo. Su uso queda registrado en las fichas de F.
+  \item \textbf{Visor HTML de resultados}: un archivo único y autónomo, generado desde la
+        matriz y las fichas, que permite recorrer los resultados de forma interactiva
+        (Anexo~\ref{anx:visor}). No interviene en la medición.
+\end{itemize}

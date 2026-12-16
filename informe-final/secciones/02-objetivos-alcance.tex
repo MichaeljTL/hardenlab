@@ -1,0 +1,50 @@
+\section{Objetivos y alcance}\label{sec:objetivos}
+
+\subsection{Objetivo general}
+
+Medir, de forma reproducible, cuánta información del programa original pueden reconstruir las
+herramientas de ingeniería inversa de Kali Linux a partir de su ejecutable, y cómo cambia esa
+capacidad al aplicar técnicas de \emph{hardening} de forma acumulativa.
+
+\subsection{Objetivos específicos}
+
+Los objetivos específicos siguen los aspectos que pide evaluar la consigna:
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Identificación del ejecutable:} formato, arquitectura, enlazado, protecciones
+        y bibliotecas.
+  \item \textbf{Cadenas:} recuperar mensajes, comandos y datos sensibles.
+  \item \textbf{Funciones:} reconocer las funciones propias y su propósito.
+  \item \textbf{Desensamblado y descompilación:} reconstruir estructuras y algoritmos, en
+        particular el de la licencia.
+  \item \textbf{Análisis dinámico:} observar el comportamiento en ejecución y evadir la
+        licencia.
+  \item \textbf{Limitaciones:} registrar qué no se recuperó y qué se interpretó mal.
+  \item \textbf{Comparación:} contrastar lo recuperado con el código fuente y comparar las
+        herramientas entre sí.
+\end{enumerate}
+
+\subsection{Alcance}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Análisis de caja gris.} Los analistas conocían la naturaleza del programa (un
+        gestor de contraseñas con licencia Premium), pero no el nivel de cada binario. Solo
+        contaba lo que mostraba la salida de cada herramienta (§\ref{sec:metodologia}).
+  \item \textbf{Debilidades intencionales.} La validación local de la licencia y las
+        protecciones neutralizables de L4 y \Lc{} se diseñaron para ser encontradas.
+  \item \textbf{Un binario por nivel}, para la arquitectura x86-64 y Linux.
+  \item \textbf{\Lc{} y no L5.} El diseño preveía ofuscar el flujo con O-LLVM; al no estar
+        disponible, el nivel se compiló con \texttt{clang -O2} y se registró como \Lc{}.
+  \item \textbf{Binarios de referencia.} Todo el análisis se hizo sobre los binarios publicados
+        en las Releases del repositorio (\texttt{bin-v1} y \texttt{bin-v2}), verificados por
+        SHA-256 (Anexo~\ref{anx:repro}).
+\end{itemize}
+
+\subsection{Fuera de alcance}
+
+\begin{itemize}[leftmargin=*]
+  \item Corregir el código. Las debilidades de implementación halladas (M1--M5,
+        §\ref{sec:m1m5}) se documentan, pero el código fuente se conserva tal como era cuando
+        se compilaron los binarios analizados.
+  \item Medir el acuerdo entre evaluadores independientes (§\ref{sec:lim-juez}).
+\end{itemize}

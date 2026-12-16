@@ -1,0 +1,40 @@
+\section{Integridad de los binarios y reproducibilidad}\label{anx:repro}
+
+\subsection*{Binarios analizados}
+
+Los binarios se obtienen de las Releases del repositorio (tags \texttt{src-v1} y
+\texttt{src-v2}). Los binarios A y D son idénticos en ambas Releases.
+
+\begin{table}[H]
+\centering
+\small
+\caption{SHA-256 de los binarios analizados y nivel de cada etiqueta}\label{tab:sha}
+\begin{tabular}{ccl}
+\toprule
+\textbf{Binario} & \textbf{Nivel} & \textbf{SHA-256}\\
+\midrule
+A & L1 & \texttt{989209af21e1d58be5c84a94135d89e21e59be1d4fdfbcd331f53b9645f0b082}\\
+B & L0 & \texttt{a668fe5a6f610a001fb92d31473a845da64bbdb89bb302be281bd6a961aaa2ef}\\
+C & L2 & \texttt{cbe9fa39d3e6bfb74d7c32be6b231d00b3b94d7721d16a3749be98f2a60c74e3}\\
+D & L3 & \texttt{e52eaf0e3823c73db42738056ff0bc4f43627835ac8db9b7a27d2db4b7045d32}\\
+E & L4 & \texttt{fdd9156ac83853c6f453d6fda23be126fd2f1e70ba968b9e1b6e5b8ffe945a00}\\
+F & \Lc{} & \texttt{564bc9e4e37872617ef367fb8bebb0088288140b9a8e2654dad1f8f1027257f6}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Comandos}
+
+\begin{lstlisting}[language=bash, caption={Verificación de los binarios y regeneración de la matriz y del visor}, label=lst:repro]
+# Descargar y verificar los binarios de la Release
+gh release download src-v2 -R MichaeljTL/hardenlab -D bin-v2
+cd bin-v2 && sha256sum -c SHA256SUMS && cd ..
+
+# Regenerar la matriz desde las 60 fichas (valida cada ficha y su SHA-256)
+python3 tools/build_matrix.py --sums bin-v2/SHA256SUMS \
+    --niveles A=L1,B=L0,C=L2,D=L3,E=L4,F=L5p
+
+# Generar el visor HTML de resultados y correr sus pruebas
+make viewer
+python3 -m unittest tools/test_build_viewer.py
+\end{lstlisting}
