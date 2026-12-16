@@ -298,7 +298,7 @@ L2,C,binwalk,2.4.3,T8,na,false,bin-v1,MichaeljTL,MichaeljTL,analysis/C/binwalk.m
 L2,C,binwalk,2.4.3,T9,na,false,bin-v1,MichaeljTL,MichaeljTL,analysis/C/binwalk.md#t9
 L2,C,binwalk,2.4.3,T10,na,false,bin-v1,MichaeljTL,MichaeljTL,analysis/C/binwalk.md#t10
 L2,C,binwalk,2.4.3,T11,na,false,bin-v1,MichaeljTL,MichaeljTL,analysis/C/binwalk.md#t11
-L2,C,binwalk,2.4.3,T12,1,false,bin-v1,MichaeljTL,MichaeljTL,analysis/C/binwalk.md#t12
+L2,C,binwalk,2.4.3,T12,1,true,bin-v1,MichaeljTL,MichaeljTL,analysis/C/binwalk.md#t12
 L2,C,ghidra,12.2,T1,1,false,bin-v1,MichaeljTL,MichaeljTL,analysis/C/ghidra.md#t1
 L2,C,ghidra,12.2,T2,0,false,bin-v1,MichaeljTL,MichaeljTL,analysis/C/ghidra.md#t2
 L2,C,ghidra,12.2,T3,2,false,bin-v1,MichaeljTL,MichaeljTL,analysis/C/ghidra.md#t3
@@ -418,7 +418,7 @@ L3,D,binwalk,2.4.3,T8,na,false,bin-v1,MichaeljTL,MichaeljTL,analysis/D/binwalk.m
 L3,D,binwalk,2.4.3,T9,na,false,bin-v1,MichaeljTL,MichaeljTL,analysis/D/binwalk.md#t9
 L3,D,binwalk,2.4.3,T10,na,false,bin-v1,MichaeljTL,MichaeljTL,analysis/D/binwalk.md#t10
 L3,D,binwalk,2.4.3,T11,na,false,bin-v1,MichaeljTL,MichaeljTL,analysis/D/binwalk.md#t11
-L3,D,binwalk,2.4.3,T12,1,false,bin-v1,MichaeljTL,MichaeljTL,analysis/D/binwalk.md#t12
+L3,D,binwalk,2.4.3,T12,1,true,bin-v1,MichaeljTL,MichaeljTL,analysis/D/binwalk.md#t12
 L3,D,ghidra,12.2,T1,1,false,bin-v1,MichaeljTL,MichaeljTL,analysis/D/ghidra.md#t1
 L3,D,ghidra,12.2,T2,0,false,bin-v1,MichaeljTL,MichaeljTL,analysis/D/ghidra.md#t2
 L3,D,ghidra,12.2,T3,0,false,bin-v1,MichaeljTL,MichaeljTL,analysis/D/ghidra.md#t3
@@ -538,7 +538,7 @@ L4,E,binwalk,2.4.3,T8,na,false,bin-v2,MichaeljTL,MichaeljTL,analysis/E/binwalk.m
 L4,E,binwalk,2.4.3,T9,na,false,bin-v2,MichaeljTL,MichaeljTL,analysis/E/binwalk.md#t9
 L4,E,binwalk,2.4.3,T10,na,false,bin-v2,MichaeljTL,MichaeljTL,analysis/E/binwalk.md#t10
 L4,E,binwalk,2.4.3,T11,na,false,bin-v2,MichaeljTL,MichaeljTL,analysis/E/binwalk.md#t11
-L4,E,binwalk,2.4.3,T12,1,false,bin-v2,MichaeljTL,MichaeljTL,analysis/E/binwalk.md#t12
+L4,E,binwalk,2.4.3,T12,1,true,bin-v2,MichaeljTL,MichaeljTL,analysis/E/binwalk.md#t12
 L4,E,ghidra,12.2,T1,1,false,bin-v2,MichaeljTL,MichaeljTL,analysis/E/ghidra.md#t1
 L4,E,ghidra,12.2,T2,0,false,bin-v2,MichaeljTL,MichaeljTL,analysis/E/ghidra.md#t2
 L4,E,ghidra,12.2,T3,0,false,bin-v2,MichaeljTL,MichaeljTL,analysis/E/ghidra.md#t3

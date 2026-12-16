@@ -42,6 +42,9 @@ acentuados. A partir de L3 las cadenas de usuario están cifradas y ya no aparec
 
 `binwalk` brilla en la detección de empaquetado: en F encuentra entropía alta y uniforme y
 el copyright de **UPX 4.24**. En los demás, la entropía baja confirma binarios no empaquetados.
+Su debilidad es el escaneo de firmas sobre binarios estáticos: en C, D y E (L2–L4) reporta una
+"clave PGP", "imágenes ESP32" y, en C, un "JBOOT header" que **no existen** en SecVault (son
+bytes de la libc y libsodium enlazadas). El juez los registró como `misread` en T12; ver 6.2.
 
 ## 4.6. `Ghidra`
 

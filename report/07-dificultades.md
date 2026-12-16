@@ -30,11 +30,21 @@ esperado**, porque son parte del aprendizaje del análisis real.
 - **Parche binario del bypass (T10):** un primer intento de parcheo en el offset de
   `sv_license_check` produjo un *segfault* transitorio (exit 139); al repetir el
   procedimiento con el mismo offset (`0x2a41`) funcionó y el binario parcheado activó
-  Premium (exit 0). Se reporta la anomalía aunque no se persiguió su causa.
+  Premium (exit 0). **Causa no determinada.** En la auditoría de cierre (#20) se buscó el
+  registro de los comandos del primer intento: el historial de shell disponible no contiene el
+  parche, y el entorno donde se hizo no se conservó, así que la causa no puede sustentarse. Una
+  hipótesis, no verificada, es que el primer intento no aplicó los bytes en el lugar correcto
+  (por ejemplo, un `dd` sin `conv=notrunc` trunca el archivo). El resultado de T10 **no depende
+  de este parche**: el puntaje 2 se apoya en el script `analysis/B/bypass.gdb`, reproducible.
 
 - **Falsos positivos de `binwalk`:** sobre los datos de alta entropía de la libc estática,
   `binwalk` marcó firmas inexistentes ("ESP Image", "PGP key"). Se verificó que eran falsos
   positivos y no archivos embebidos reales.
+
+- **Un solo juez:** el mismo integrante analizó y puntuó. El re-puntaje de control de 10
+  fichas dio un κ de Cohen **intra-evaluador de 0,95** (116/120 celdas iguales). Mide la
+  estabilidad del rubro, no el acuerdo entre personas. Se preparó un kit a ciegas para un
+  evaluador independiente, que no llegó a aplicarse (`analysis/segundo-juez.md`).
 
 En conjunto, estas dificultades ilustran que el *hardening* no siempre "impide" el análisis,
 pero **encarece cada paso** y obliga a cambiar de herramienta o de enfoque.
