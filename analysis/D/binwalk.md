@@ -79,8 +79,10 @@ sobre el binario descargado de la Release, con SHA-256 verificado (`e52eaf0e3823
 binwalk reporta firmas de archivos embebidos que **no existen** en SecVault: SecVault no contiene
 claves PGP ni imágenes de firmware ESP32/JBOOT; los bytes pertenecen a la libc y a libsodium
 enlazadas estáticamente. Es un resultado incorrecto de la herramienta sobre el objetivo T12
-(empaquetado/componentes embebidos). Las firmas `AES S-Box` no se clasifican como error: pueden ser tablas reales de
-las bibliotecas estáticas y no se verificaron.
+(empaquetado/componentes embebidos). Las firmas `AES S-Box` se verificaron en la auditoría de cierre (2026-12-16) contra el binario de la
+Release: los bytes en esos offsets coinciden exactamente con las tablas S-box directa (`63 7c 77 7b...`)
+e inversa (`52 09 6a d5...`) de Rijndael. Son tablas AES reales del código criptográfico enlazado
+estáticamente, de modo que en esas firmas binwalk acierta y no se cuentan como error.
 Evidencia (salida recortada):
 ```
 $ binwalk secvault-D
