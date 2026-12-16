@@ -3,21 +3,31 @@
 Esta sección declara qué no pudo garantizarse. Se reportan también los procedimientos que no
 dieron el resultado esperado, como pide la consigna.
 
-\subsection{Un solo evaluador}\label{sec:lim-juez}
+\subsection{Consistencia del puntaje entre evaluadores}\label{sec:lim-juez}
 
-El mismo integrante analizó los binarios y puntuó las 60 fichas. Como control, volvió a
-puntuar a ciegas una muestra de 10 fichas (una de cada seis, con al menos una por nivel) sin
-mirar el primer puntaje, y se calculó el κ de Cohen sobre esas 120 celdas (Anexo~\ref{anx:kappa}).
+El mismo integrante analizó los binarios y puntuó las 60 fichas. La consistencia de ese puntaje
+se midió de dos formas sobre la misma muestra de control de 10 fichas (120 celdas,
+Anexo~\ref{anx:kappa}): un re-puntaje a ciegas del propio analista y un puntaje independiente de
+un \textbf{segundo integrante}, también a ciegas del primero y con el mismo rubro y la misma
+verdad de terreno.
 
 \begin{resultado}
-κ de Cohen intra-evaluador = 0,953; acuerdo simple de 116 de 120 celdas (96,7\,\%).
+κ de Cohen intra-evaluador = 0,953 (116 de 120 celdas). κ de Cohen entre evaluadores = 0,685;
+acuerdo simple de 93 de 120 celdas (77,5\,\%).
 \end{resultado}
 
-Ese valor mide la \textbf{estabilidad del rubro} aplicado dos veces por la misma persona.
-\textbf{No mide el acuerdo entre personas}: no hubo un segundo evaluador independiente. Se
-preparó un kit a ciegas para que otro integrante puntuara la misma muestra, pero a la fecha de
-entrega esa evaluación no se realizó. Por lo tanto, los puntajes deben leerse como el juicio
-consistente de un único evaluador.
+El κ intra mide la \textbf{estabilidad del rubro}; el κ entre evaluadores mide el \textbf{acuerdo
+entre dos personas} y es, como era de esperar, menor. Un valor de 0,685 es un acuerdo
+\emph{substancial} en la escala de Landis y Koch. De las 27 discrepancias, 24 son de un solo
+grado en los dos límites más subjetivos del rubro: \texttt{0} frente a \texttt{na} (13 casos: si
+una herramienta no recuperó un objetivo que podía abordar, o si no podía por naturaleza) y
+\texttt{1} frente a \texttt{2} (11 casos: parcial frente a completo). Solo 3 cruzan la línea entre
+recuperado y perdido, y ninguna cambia una marca \texttt{misread}.
+
+\textbf{Limitación residual.} La matriz completa de 60 fichas la puntuó un único evaluador; el
+contraste independiente cubre solo la muestra de control. El κ de 0,685 indica que el puntaje
+tiene subjetividad genuina, concentrada en esos dos límites, por lo que el porcentaje de una
+herramienta puede moverse algunos puntos; la caída monótona de L0 a \Lc{} se mantiene.
 
 \subsection{Criterio provisional en \texttt{F/strings}, objetivo T12}\label{sec:lim-h4}
 

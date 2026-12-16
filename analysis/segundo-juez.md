@@ -72,6 +72,12 @@ distribución 1.er juez: {'0': 44, '1': 35, '2': 12, 'na': 29}
 **Limitación declarada.** Es un κ **intra-evaluador**: mide la estabilidad del rubro aplicado dos
 veces por la misma persona, no el acuerdo entre dos jueces independientes. Para obtener ese
 segundo valor, `python3 tools/kappa.py --kit <dir>` genera un kit a ciegas: las 10 fichas sin
-`scores`, `misread` ni `scorer`, y una planilla CSV en blanco. Cuando otro integrante complete la
-planilla, `python3 tools/kappa.py --csv <planilla>` da el κ entre evaluadores. A la fecha de
-entrega esa evaluación independiente **no se realizó**.
+`scores`, `misread` ni `scorer`, y una planilla CSV en blanco.
+
+**Evaluación independiente (#20).** Un segundo integrante completó esa planilla de forma
+independiente y a ciegas del primer puntaje (incluida como `analysis/segundo-juez-planilla.csv`).
+`python3 tools/kappa.py --csv analysis/segundo-juez-planilla.csv` da el **κ entre evaluadores =
+0,685**, acuerdo simple 93/120 = 77,5 %. De las 27 discrepancias, 24 son de un grado en los
+límites `0`/`na` (13 casos) y `1`/`2` (11 casos); solo 3 cruzan recuperado/perdido (`D/ghidra` T2,
+`C/strings` T12, `D/ghidra` T4) y ninguna cambia un `misread`. Es un acuerdo substancial, menor
+que el κ intra-evaluador, como corresponde al comparar dos personas en vez de una consigo misma.
