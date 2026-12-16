@@ -1,0 +1,19 @@
+\section{Visor HTML de resultados}\label{anx:visor}
+
+El visor es un único archivo HTML, sin dependencias externas, que se genera con
+\texttt{make viewer} en \texttt{build/viewer/index.html} y se abre directamente en el navegador.
+Se construye a partir de \texttt{analysis/matrix.csv} y de las 60 fichas, y se detiene con un
+error si ambas fuentes no coinciden. Permite:
+
+\begin{itemize}[leftmargin=*]
+  \item ver la matriz herramienta $\times$ nivel y abrir la ficha de cada celda;
+  \item ver los puntajes por objetivo (T1--T12) y por nivel, con las marcas de lectura errónea;
+  \item leer cada ficha completa, con sus metadatos, su evidencia y su captura;
+  \item navegar con el teclado y usar un modo de proyección con texto ampliado.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{visor-matriz.png}
+\caption{Vista de la matriz en el visor HTML}\label{fig:visor}
+\end{figure}

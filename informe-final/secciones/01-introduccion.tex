@@ -1,0 +1,59 @@
+\section{Introducción}\label{sec:intro}
+
+\subsection{Contexto y motivación}
+
+Un ejecutable conserva mucha más información sobre el programa del que proviene de lo que
+suele creerse: nombres de funciones, cadenas, bibliotecas, estructuras de datos y, con
+suficiente trabajo, los algoritmos. La ingeniería inversa es la disciplina que intenta
+reconstruir esa información a partir del binario, y el \emph{hardening} es el conjunto de
+técnicas que el desarrollador aplica para encarecerla.
+
+La consigna del trabajo final pide desarrollar una aplicación propia, someter su ejecutable a
+las herramientas de ingeniería inversa de Kali Linux y contrastar lo recuperado con el código
+fuente. Este informe documenta cómo el equipo convirtió esa consigna en un experimento
+medible.
+
+\subsection{Pregunta de investigación}
+
+\begin{quote}
+\itshape ¿Cuánta información recupera cada herramienta de ingeniería inversa de Kali Linux
+según el nivel de protección del binario?
+\end{quote}
+
+\subsection{Visión general del trabajo}
+
+El equipo construyó una sola aplicación, \textbf{SecVault} (un gestor de contraseñas de
+línea de comandos escrito en C), y la compiló en \textbf{seis niveles de protección}
+acumulativos, de L0 a \Lc{}. Cada binario se publicó con una etiqueta aleatoria (A--F), de
+modo que el analista no sabía qué nivel estaba analizando. Sobre cada uno se aplicaron
+\textbf{diez herramientas} y se registró, para doce objetivos de recuperación, qué se logró
+obtener. Al final se reveló el nivel de cada etiqueta y se contrastó lo recuperado con el
+código fuente real.
+
+El resultado central es una matriz \emph{herramienta $\times$ nivel} que cuantifica cuánto
+recupera cada herramienta y cómo cae esa cifra a medida que se agregan protecciones.
+
+\subsection{Organización del documento}
+
+La sección~\ref{sec:objetivos} fija los objetivos y el alcance. Las
+secciones~\ref{sec:aplicacion} y~\ref{sec:funciones} describen la aplicación analizada y sus
+funciones. La sección~\ref{sec:metodologia} explica cómo se evaluó y la
+sección~\ref{sec:herramientas}, con qué herramientas. La sección~\ref{sec:fyd} resume las
+fortalezas y debilidades de cada herramienta. La sección~\ref{sec:resultados} presenta los
+resultados observados, sin interpretarlos; la sección~\ref{sec:comparacion} los contrasta con
+el código fuente. La sección~\ref{sec:limitaciones} declara las limitaciones y la
+sección~\ref{sec:conclusiones}, las conclusiones.
+
+A lo largo del informe se distinguen tres tipos de afirmación con recuadros:
+
+\begin{resultado}
+Lo observado y registrado como evidencia en una ficha de análisis o en la matriz.
+\end{resultado}
+
+\begin{interpretacion}
+Lo que el equipo deduce a partir de los resultados.
+\end{interpretacion}
+
+\begin{hipotesis}
+Una explicación posible que no pudo comprobarse.
+\end{hipotesis}

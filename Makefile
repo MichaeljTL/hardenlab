@@ -45,14 +45,31 @@ COV_MIN      := 80
 DOCTOR_PKGS := gcc:gcc clang:clang make:make pkg-config:pkg-config libsodium-dev:- \
                python3:python3 upx-ucl:upx checksec:checksec ghidra:ghidra radare2:r2 \
                gdb:gdb gef:gef strace:strace ltrace:ltrace binutils:readelf file:file \
-               binwalk:binwalk pandoc:pandoc
+               binwalk:binwalk pandoc:pandoc weasyprint:weasyprint
 
-.PHONY: $(LEVELS) all dist keygen test headers doctor clean
+.PHONY: $(LEVELS) all dist keygen test headers doctor report viewer clean
 
 # Si una etapa falla (por ejemplo strip), no queda un binario a medio procesar.
 .DELETE_ON_ERROR:
 
 all: $(LEVELS)
+
+# Informe PDF (C8, #20). Las 9 secciones van en report/0N-*.md; pandoc (HTML) + weasyprint (PDF).
+# Las figuras se toman de analysis/**/img/ (rutas relativas a la raíz del repo).
+REPORT_SRC := $(sort $(wildcard report/0[0-9]-*.md))
+report: report/HardenLab.pdf
+report/HardenLab.pdf: report/meta.yaml $(REPORT_SRC) analysis/matrix.md
+	@mkdir -p build
+	pandoc report/meta.yaml $(REPORT_SRC) -t html5 --standalone --embed-resources \
+	  --resource-path=.:report -o build/report.html
+	weasyprint build/report.html $@
+
+# Visor HTML autónomo de resultados (#20): matriz C7, fichas C6 y capturas en un solo archivo.
+VIEWER_SRC := analysis/matrix.csv $(wildcard analysis/*/*.md) $(wildcard analysis/*/img/*.png) \
+              docs/CONTRATOS.md $(REPORT_SRC) tools/build_viewer.py tools/viewer_template.html
+viewer: build/viewer/index.html
+build/viewer/index.html: $(VIEWER_SRC)
+	python3 tools/build_viewer.py --out $@
 
 L0: build/L0/secvault
 L1: build/L1/secvault

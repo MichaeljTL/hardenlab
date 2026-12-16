@@ -95,6 +95,21 @@ uint32_t checksum(uint *p){ uint32_t h=0x5ec7a17d;
   for(i=0;i<0xc;i++) h = h>>5 ^ h*0x1f + p[i]*(i+7); return h%0x19a100; }
 ```
 
+## Verificación posterior (#20)
+Auditoría de cierre, 2026-12-16. Para comprobar que el algoritmo recuperado basta para un keygen (T9=2),
+se escribió un generador que implementa **solo** lo recuperado en esta ficha: checksum con `h=0x5ec7a17d`,
+multiplicador `0x1f` y `% 0x19a100`; `given` en base `0x24`; alfabeto base-36 `[0-9A-Z]` de `char_value`.
+El binario B de la Release (SHA-256 `a668fe5a...`) **aceptó** la clave generada y rechazó una inventada.
+No cambia el puntaje; documenta la ejecución del keygen contra el binario.
+Evidencia:
+```
+clave del keygen (algoritmo recuperado): HARD-ENLA-B123-5V3J
+$ echo PW | ./secvault-B --password-stdin activate v.svlt AAAA-BBBB-CCCC-DDDD
+Clave de licencia inválida            (exit 9)
+$ echo PW | ./secvault-B --password-stdin activate v.svlt HARD-ENLA-B123-5V3J
+Licencia Premium activada             (exit 0)
+```
+
 ## T10
 Afirmación: parcial (static). Punto de parcheo identificado: `sv_license_activate` fija
 `v->premium = 1` solo si `sv_license_check(key)==SV_OK`; parchear ese salto o `premium` daría

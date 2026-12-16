@@ -13,7 +13,7 @@ readonly PAQUETES=(
     ghidra radare2                                    # análisis avanzado (#16)
     gdb gef strace ltrace                             # análisis dinámico (#17)
     binutils file binwalk                             # análisis estático (#15)
-    pandoc                                            # informe (#20)
+    pandoc weasyprint                                 # informe (#20): HTML y PDF
 )
 
 if [[ "$(id -u)" -ne 0 ]]; then

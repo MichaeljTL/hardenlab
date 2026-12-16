@@ -1,0 +1,78 @@
+\section{Limitaciones}\label{sec:limitaciones}
+
+Esta sección declara qué no pudo garantizarse. Se reportan también los procedimientos que no
+dieron el resultado esperado, como pide la consigna.
+
+\subsection{Un solo evaluador}\label{sec:lim-juez}
+
+El mismo integrante analizó los binarios y puntuó las 60 fichas. Como control, volvió a
+puntuar a ciegas una muestra de 10 fichas (una de cada seis, con al menos una por nivel) sin
+mirar el primer puntaje, y se calculó el κ de Cohen sobre esas 120 celdas (Anexo~\ref{anx:kappa}).
+
+\begin{resultado}
+κ de Cohen intra-evaluador = 0,953; acuerdo simple de 116 de 120 celdas (96,7\,\%).
+\end{resultado}
+
+Ese valor mide la \textbf{estabilidad del rubro} aplicado dos veces por la misma persona.
+\textbf{No mide el acuerdo entre personas}: no hubo un segundo evaluador independiente. Se
+preparó un kit a ciegas para que otro integrante puntuara la misma muestra, pero a la fecha de
+entrega esa evaluación no se realizó. Por lo tanto, los puntajes deben leerse como el juicio
+consistente de un único evaluador.
+
+\subsection{Criterio provisional en \texttt{F/strings}, objetivo T12}\label{sec:lim-h4}
+
+El 2 de T12 en \texttt{F/strings} (§\ref{sec:res-strings-t12}) se apoya en parte en
+\texttt{upx -d} y \tool{readelf}, registrados en la misma ficha. La regla de caja gris cuenta
+solo la salida de la herramienta evaluada. Con un criterio estricto, ese puntaje sería 1 y
+\tool{strings} en \Lc{} bajaría de 33\,\% a 25\,\%, igual que en L4. \textbf{El puntaje no se
+modificó}: queda declarado como un caso límite del rubro, pendiente de decisión. No altera la
+tendencia general de la matriz.
+
+\subsection{Parche del bypass: causa no determinada}\label{sec:lim-h5}
+
+Un primer intento de parchear el binario B en el offset de \texttt{sv\_license\_check}
+(\texttt{0x2a41}) produjo un \emph{segfault} (código 139); al repetirlo con el mismo offset,
+funcionó y el binario activó Premium. En la auditoría de cierre se buscó el registro del primer
+intento: el historial de shell disponible no contiene el parche y el entorno donde se hizo no se
+conservó. \textbf{La causa no puede determinarse.}
+
+\begin{hipotesis}
+El primer intento pudo no aplicar los bytes en el lugar correcto; por ejemplo, un \texttt{dd} sin
+\texttt{conv=notrunc} trunca el archivo.
+\end{hipotesis}
+
+El resultado de T10 no depende de este parche: el puntaje completo se apoya en el script
+reproducible de \tool{gdb} (Listado~\ref{lst:bypass}).
+
+\subsection{Límites de las herramientas y del procedimiento}\label{sec:lim-herramientas}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Ghidra sin PyGhidra.} El primer script de automatización, en Python, falló
+        (\emph{``Ghidra was not started with PyGhidra''}); se reescribió en Java.
+  \item \textbf{Anclaje por cadenas en Ghidra.} Sobre los binarios sin símbolos (A y C), buscar
+        las referencias a las cadenas de licencia devolvió 0 funciones, porque se alcanzan a
+        través de una tabla de punteros. Aislar la rutina exigía navegar a mano en la interfaz
+        gráfica, lo que no queda como texto en el flujo \emph{headless}. Se registró como
+        limitación en lugar de inflar el resultado.
+  \item \textbf{radare2 en binarios estáticos.} El análisis completo (\texttt{aaa}) sobre toda
+        la libc enlazada superó los 240 segundos y se abortó; los comandos ligeros que lo
+        reemplazaron no nombran funciones.
+  \item \textbf{\tool{ltrace} en binarios estáticos.} Sin tabla de símbolos dinámicos no hay
+        llamadas a bibliotecas que interceptar; en L4 y \Lc{}, además, \tool{ltrace} usa
+        \texttt{ptrace} y dispararía el anti-debug.
+  \item \textbf{Anti-debug.} Bajo \tool{gdb}, \tool{strace} o \tool{ltrace}, E y F terminan con
+        el código 10 antes de operar. Hubo que neutralizarlo y, en F, desempacar primero.
+\end{itemize}
+
+\subsection{Límites del diseño experimental}
+
+\begin{itemize}[leftmargin=*]
+  \item Se analizó un único binario por nivel y una única aplicación; los porcentajes describen
+        este caso y no deben generalizarse sin más.
+  \item \Lc{} usa \texttt{clang -O2} y no la ofuscación de flujo de O-LLVM que preveía el
+        diseño.
+  \item Pese al orden alfabético de etiquetas, el aprendizaje acumulado del analista pudo
+        influir en los binarios analizados al final.
+  \item El tiempo máximo por herramienta limita lo que se pudo recuperar; un analista sin ese
+        límite podría obtener más en los niveles altos.
+\end{itemize}

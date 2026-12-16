@@ -1,0 +1,42 @@
+\section{Control de consistencia del rubro}\label{anx:kappa}
+
+\subsection*{Muestra re-puntuada}
+
+Se volvió a puntuar una de cada seis fichas: una por nivel y cuatro de herramientas de alto
+valor, cubriendo las tres familias.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Fichas de la muestra de control}\label{tab:muestra}
+\begin{tabular}{clc@{\hspace{2.5em}}clc}
+\toprule
+\textbf{\#} & \textbf{Ficha} & \textbf{Nivel} & \textbf{\#} & \textbf{Ficha} & \textbf{Nivel}\\
+\midrule
+1 & \texttt{B/readelf} & L0 & 6 & \texttt{D/gdb} & L3\\
+2 & \texttt{B/gdb} & L0 & 7 & \texttt{D/ghidra} & L3\\
+3 & \texttt{A/ghidra} & L1 & 8 & \texttt{E/gdb} & L4\\
+4 & \texttt{A/strace} & L1 & 9 & \texttt{E/strace} & L4\\
+5 & \texttt{C/strings} & L2 & 10 & \texttt{F/strings} & \Lc{}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Resultado}
+
+El re-puntaje se hizo sin mirar el primer puntaje y después se compararon ambos. El acuerdo
+simple se infla cuando abundan los 0 y los \texttt{na} (44 y 29 de las 120 celdas), por eso se
+calculó también el κ de Cohen con \texttt{tools/kappa.py}:
+
+\begin{lstlisting}[caption={Salida de tools/kappa.py}, label=lst:kappa]
+κ de Cohen (intra-evaluador): 0.953
+acuerdo simple: 116/120 = 96.7 %
+distribución 1.er juez: {'0': 44, '1': 35, '2': 12, 'na': 29}
+\end{lstlisting}
+
+\subsection*{Kit para un evaluador independiente}
+
+\texttt{python3 tools/kappa.py -{}-kit <dir>} genera las 10 fichas sin puntajes ni marcas, y una
+planilla en blanco. Cuando otro integrante la complete, \texttt{python3 tools/kappa.py -{}-csv
+<planilla>} da el κ entre evaluadores. Esa evaluación no se realizó antes de la entrega
+(§\ref{sec:lim-juez}).

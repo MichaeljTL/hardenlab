@@ -1,0 +1,53 @@
+\section{Conclusiones}\label{sec:conclusiones}
+
+\subsection{Respuesta a la pregunta de investigación}
+
+La cantidad de información que recuperan las herramientas cae a medida que sube el nivel de
+protección: de 66 de 73 celdas en L0 a 25 de 67 en \Lc{} (Tabla~\ref{tab:resumen}). La caída no
+es igual para todas: las herramientas de descompilación son las más productivas sin protección
+y las que más pierden (Ghidra, de 79\,\% a 12\,\%), mientras que \tool{file} y \tool{binwalk} se
+mantienen en 50\,\% porque solo describen el binario por fuera (Tabla~\ref{tab:matriz}).
+
+\subsection{Hallazgos principales}
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{El hardening encarece el análisis en cada nivel.} Ninguna capa hizo imposible el
+        análisis, pero cada una subió su costo y obligó a técnicas más caras
+        (§\ref{sec:efecto}).
+  \item \textbf{El \emph{strip} es la capa más rentable para el defensor.} Quitar símbolos y DWARF
+        elimina de una vez las funciones, las estructuras y el algoritmo de licencia
+        (Tabla~\ref{tab:contraste}).
+  \item \textbf{El enlazado estático oculta la pista criptográfica} a las herramientas estáticas,
+        y el \textbf{cifrado de cadenas} ciega a \tool{strings} y a los descompiladores.
+  \item \textbf{La ejecución supera al cifrado de cadenas.} Lo que \tool{strings} no ve en L3 se
+        obtiene dejando correr el binario, que descifra las cadenas en memoria (M4).
+  \item \textbf{Las protecciones activas son neutralizables.} El anti-debug se evadió
+        redirigiendo \texttt{/proc/self/status}, la integridad es una suma simple y UPX se
+        deshace con \texttt{upx -d}. Son barreras de costo.
+  \item \textbf{La debilidad intencional se confirmó.} Con la licencia validada localmente, en L0
+        se recuperó el algoritmo completo y se demostró un bypass reproducible
+        (§\ref{sec:res-licencia}).
+  \item \textbf{Las herramientas también se equivocan.} \tool{binwalk} reportó formatos
+        inexistentes en tres binarios estáticos (§\ref{sec:res-misread}): su salida necesita
+        verificación.
+\end{enumerate}
+
+Estas conclusiones se basan en los puntajes de un único evaluador, con un rubro estable
+(κ intra-evaluador de 0,953) pero sin contraste independiente (§\ref{sec:lim-juez}).
+
+\subsection{Recomendaciones defensivas}
+
+Combinar las capas estudiadas eleva el costo del análisis y conviene aplicarlas, empezando por
+el \emph{strip}, que es la más barata. Sin embargo, la única defensa de fondo contra el keygen y
+el bypass es sacar la verificación del binario (validación en un servidor o atestación); todo lo
+demás es disuasión proporcional al valor de lo protegido.
+
+\subsection{Trabajo futuro}
+
+\begin{itemize}[leftmargin=*]
+  \item Completar la evaluación con un segundo evaluador independiente usando el kit ya
+        preparado (Anexo~\ref{anx:kappa}).
+  \item Resolver el criterio de T12 en \texttt{F/strings} (§\ref{sec:lim-h4}).
+  \item Corregir las debilidades M1--M5 en una versión posterior de SecVault.
+  \item Repetir el nivel más alto con ofuscación de flujo real (O-LLVM).
+\end{itemize}

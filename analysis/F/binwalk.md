@@ -76,3 +76,9 @@ $ binwalk -E secvault-F
 1024   0x400   Rising entropy edge (0.954126)
 22528  0x5800  Rising entropy edge (0.952827)
 ```
+
+## Verificación posterior (#20)
+Auditoría de cierre, 2026-12-16. La firma `ELF, 64-bit LSB processor-specific` que binwalk reporta en
+`0x110` se verificó sobre el binario de la Release (SHA-256 `564bc9e4...`): en ese offset hay un magic ELF
+real (`7f 45 4c 46 02 01 01 03`), una cabecera embebida propia del stub de UPX, no una firma inventada.
+Por lo tanto no es un falso positivo y T12 no se marca como mal interpretado.

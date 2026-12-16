@@ -55,3 +55,23 @@ límite entre `na` y `0` para herramientas dinámicas en objetivos fuera de su f
 
 Conclusión: el rubro es estable; la única fuente de variación entre jueces es el límite
 `0`/`na` en herramientas dinámicas, y se resolvió fijándolo por escrito.
+
+## κ de Cohen (#20, hallazgo H3)
+
+El acuerdo simple se infla cuando abundan los `0` y los `na` (44 y 29 de las 120 celdas del
+primer juez). Por eso se calcula también el κ de Cohen nominal sobre las mismas 120 celdas, con
+`python3 tools/kappa.py`. El script reconstruye los puntajes del segundo pase a partir de las
+fichas y de la tabla de diferencias de arriba:
+
+```
+κ de Cohen (intra-evaluador): 0.953
+acuerdo simple: 116/120 = 96.7 %
+distribución 1.er juez: {'0': 44, '1': 35, '2': 12, 'na': 29}
+```
+
+**Limitación declarada.** Es un κ **intra-evaluador**: mide la estabilidad del rubro aplicado dos
+veces por la misma persona, no el acuerdo entre dos jueces independientes. Para obtener ese
+segundo valor, `python3 tools/kappa.py --kit <dir>` genera un kit a ciegas: las 10 fichas sin
+`scores`, `misread` ni `scorer`, y una planilla CSV en blanco. Cuando otro integrante complete la
+planilla, `python3 tools/kappa.py --csv <planilla>` da el κ entre evaluadores. A la fecha de
+entrega esa evaluación independiente **no se realizó**.

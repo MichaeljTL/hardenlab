@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HardenLab · visor de resultados</title>
+<!-- Plantilla de tools/build_viewer.py. Autónomo: sin recursos externos. -->
+<style>
+:root {
+  --bg: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --line: #d6d6d6; --soft: #f4f5f7;
+  --accent: #1757ac; --warn-ink: #8a4200; --warn-bg: #fff1e0; --warn-line: #c46a00;
+  font-size: 15px;
+}
+html.proj { font-size: 22px; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; color: var(--ink);
+       background: var(--bg); line-height: 1.45; }
+header { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center;
+         padding: .6rem 1.25rem; border-bottom: 1px solid var(--line); background: var(--soft); }
+header h1 { font-size: 1.1rem; margin: 0; }
+nav { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+nav a, .btn { color: var(--accent); text-decoration: none; padding: .2rem .5rem;
+              border: 1px solid transparent; border-radius: 4px; background: none;
+              font: inherit; cursor: pointer; }
+nav a[aria-current="page"] { border-color: var(--accent); background: #fff; font-weight: 600; }
+nav .sep { color: var(--muted); margin-left: .4rem; font-size: .85rem; }
+.btn { border-color: var(--line); background: #fff; }
+main { padding: 1rem 1.25rem 2rem; max-width: 1400px; }
+main:focus { outline: none; }
+html.proj main { max-width: none; }
+h2 { margin: .2rem 0 .6rem; font-size: 1.35rem; }
+p.lead { margin: 0 0 1rem; color: var(--muted); max-width: 70rem; }
+table { border-collapse: separate; border-spacing: 2px; }
+th { font-weight: 600; text-align: left; padding: .3rem .5rem; white-space: nowrap; }
+thead th { text-align: center; font-size: .9rem; }
+td.cell { padding: 0; }
+.cell button, .cell a.c { display: flex; flex-direction: column; align-items: center;
+  justify-content: center; width: 100%; min-width: 4.6rem; height: 3rem; border: 0;
+  border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
+  position: relative; }
+.score-table .cell button { min-width: 2.8rem; height: 2.4rem; }
+.cell button:focus-visible, a:focus-visible, .btn:focus-visible {
+  outline: 3px solid #111; outline-offset: 2px; }
+.cell button:hover { box-shadow: 0 0 0 2px #111 inset; }
+.na { background: #fff !important; color: var(--muted) !important; font-weight: 400 !important;
+      border: 1px dashed var(--line) !important; }
+.mr { position: absolute; top: 1px; right: 2px; font-size: .65rem; color: var(--warn-ink);
+      background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 3px;
+      padding: 0 3px; line-height: 1.2; }
+.badge { display: inline-block; font-size: .8rem; color: var(--warn-ink); background: var(--warn-bg);
+         border: 1px solid var(--warn-line); border-radius: 3px; padding: 0 .35rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: .8rem 0;
+          font-size: .85rem; color: var(--muted); }
+.ramp { display: inline-flex; vertical-align: middle; }
+.ramp span { width: 1.1rem; height: .9rem; }
+.sw { display: inline-block; width: 1.4rem; height: 1rem; border-radius: 3px; vertical-align: middle;
+      text-align: center; font-size: .75rem; line-height: 1rem; }
+.grid-wrap { overflow-x: auto; }
+.summary td, .summary th { padding: .25rem .6rem; text-align: right; }
+.summary th:first-child, .summary td:first-child { text-align: left; }
+.summary { margin-top: 1.2rem; border-spacing: 0; }
+.summary tr > * { border-bottom: 1px solid var(--line); }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; }
+@media (max-width: 1100px) { .cols { grid-template-columns: 1fr; } }
+dl.meta { display: grid; grid-template-columns: max-content 1fr; gap: .15rem .8rem; margin: 0 0 1rem;
+          font-size: .9rem; }
+dl.meta dt { color: var(--muted); }
+dl.meta dd { margin: 0; overflow-wrap: anywhere; }
+table.targets { border-spacing: 0; width: 100%; font-size: .9rem; }
+table.targets td, table.targets th { border-bottom: 1px solid var(--line); padding: .3rem .4rem;
+                                     vertical-align: top; }
+table.targets td.s { text-align: center; font-weight: 700; width: 3rem; }
+table.targets a { color: var(--accent); }
+figure { margin: 0 0 1rem; }
+figure img { max-width: 100%; border: 1px solid var(--line); border-radius: 4px; }
+figcaption { font-size: .85rem; color: var(--muted); }
+.body h2, .body h3 { font-size: 1.05rem; margin: 1.1rem 0 .3rem; padding-top: .3rem;
+                     border-top: 1px solid var(--line); }
+.body p { margin: .3rem 0; }
+pre { background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: .5rem;
+      overflow-x: auto; font-size: .82rem; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; }
+.pager { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 1rem; }
+footer { padding: .5rem 1.25rem; font-size: .8rem; color: var(--muted);
+         border-top: 1px solid var(--line); }
+kbd { border: 1px solid var(--line); border-radius: 3px; padding: 0 .3rem; background: #fff;
+      font-size: .8em; }
+html.proj footer, html.proj .hide-proj { display: none; }
+.target-pick { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .8rem; }
+.target-pick a { padding: .15rem .5rem; border: 1px solid var(--line); border-radius: 4px;
+                 color: var(--accent); text-decoration: none; }
+.target-pick a[aria-current="page"] { background: var(--accent); color: #fff; }
+@media print { header nav, .pager, footer { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>HardenLab · visor de resultados</h1>
+  <nav aria-label="Vistas" id="nav">
+    <a href="#matriz">Matriz</a>
+    <span class="sep">Objetivo:</span><a href="#objetivo/T1">T1–T12</a>
+    <span class="sep">Nivel:</span><span id="nav-levels"></span>
+  </nav>
+  <button class="btn" type="button" id="proj" aria-pressed="false" title="Tecla P">Modo proyección</button>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer>
+  Teclado: flechas para moverse por la tabla, <kbd>Enter</kbd> abre la ficha, <kbd>Esc</kbd> vuelve,
+  <kbd>←</kbd>/<kbd>→</kbd> cambian de nivel y <kbd>[</kbd>/<kbd>]</kbd> de herramienta dentro de una ficha,
+  <kbd>P</kbd> modo proyección. Datos generados desde <code>analysis/matrix.csv</code>
+  (sha256 <code id="csv-sha"></code>) y las fichas C6 por <code>tools/build_viewer.py</code>.
+</footer>
+<script type="application/json" id="data">/*__DATA__*/null</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+// Rampa secuencial azul (100→700) del skill dataviz; claro = poco recuperado.
+const RAMP = ["#cce3fd","#b6d5f8","#9dc8f7","#84b9f3","#6aabf1","#519ced","#338ced",
+              "#257de0","#2370cd","#1b64be","#1757ac","#0f4a96","#0e3d7e"];
+const SCORE_BG = { "0": "#efefef", "1": "#84b9f3", "2": "#1b64be" };
+const SCORE_TXT = { "0": "No recuperado", "1": "Parcial", "2": "Completo", "na": "No aplica" };
+const main = document.getElementById("main");
+let lastList = "#matriz";
+
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k !== null && k !== undefined)
+    n.append(typeof k === "string" ? document.createTextNode(k) : k);
+  return n;
+}
+const ficha = (label, tool) => D.fichas[label + "/" + tool];
+const levelOf = id => D.levels.find(l => l.id === id);
+const levelByLabel = label => D.levels.find(l => l.label === label);
+function rampColor(pct) {
+  const i = Math.round(pct / 100 * (RAMP.length - 1));
+  return { bg: RAMP[i], fg: i >= 8 ? "#ffffff" : "#111111" };
+}
+function misreadMark(n) {
+  return n ? el("span", { class: "mr", "aria-hidden": "true" }, "⚠" + (n > 1 ? n : "")) : null;
+}
+function go(hash) { location.hash = hash; }
+
+// ---------- Tablas con navegación por flechas ----------
+function gridTable(cls, colHeads, rows) {
+  const t = el("table", { class: cls, role: "grid" });
+  t.append(el("thead", {}, el("tr", {}, el("th", { scope: "col" }, ""),
+    colHeads.map(h => el("th", { scope: "col" }, h)))));
+  const tb = el("tbody");
+  rows.forEach((r, ri) => {
+    const tr = el("tr", {}, el("th", { scope: "row" }, r.head));
+    r.cells.forEach((c, ci) => {
+      const b = el("button", { type: "button", "data-r": ri, "data-c": ci, tabindex: ri || ci ? "-1" : "0",
+        "aria-label": c.aria, title: c.aria, class: c.na ? "na" : null,
+        style: c.na ? null : `background:${c.bg};color:${c.fg}` }, c.text, misreadMark(c.mr));
+      b.addEventListener("click", () => go(c.href));
+      tr.append(el("td", { class: "cell" }, b));
+    });
+    tb.append(tr);
+  });
+  t.append(tb);
+  t.addEventListener("keydown", e => {
+    const b = e.target.closest("button[data-r]"); if (!b) return;
+    const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    const m = moves[e.key]; if (!m) return;
+    const n = t.querySelector(`button[data-r="${+b.dataset.r + m[0]}"][data-c="${+b.dataset.c + m[1]}"]`);
+    e.preventDefault(); e.stopPropagation();
+    if (n) { b.tabIndex = -1; n.tabIndex = 0; n.focus(); }
+  });
+  return el("div", { class: "grid-wrap" }, t);
+}
+function levelHead(l) { return [l.name, el("br"), el("small", {}, "binario " + l.label)]; }
+function legendPct() {
+  return el("div", { class: "legend" }, "Recuperación: 0 %",
+    el("span", { class: "ramp", "aria-hidden": "true" }, RAMP.map(c => el("span", { style: "background:" + c }))),
+    "100 %", el("span", {}, el("span", { class: "badge" }, "⚠"), " objetivo mal interpretado (misread)"),
+    el("span", {}, el("span", { class: "sw na" }, "—"), " sin objetivos evaluables"));
+}
+function legendScore() {
+  return el("div", { class: "legend" }, ["0", "1", "2"].map(s => el("span", {},
+      el("span", { class: "sw", style: `background:${SCORE_BG[s]};color:${s === "2" ? "#fff" : "#111"}` }, s),
+      " " + SCORE_TXT[s])),
+    el("span", {}, el("span", { class: "sw na" }, "na"), " no aplica"),
+    el("span", {}, el("span", { class: "badge" }, "⚠"), " mal interpretado"));
+}
+function scoreCell(f, t, href) {
+  const v = f.scores[t], mr = f.misread.includes(t);
+  return { text: v, na: v === "na", bg: SCORE_BG[v], fg: v === "2" ? "#fff" : "#111", mr: mr ? 1 : 0,
+    href, aria: `${f.tool} en ${levelOf(f.level).name}, ${t}: ${v} (${SCORE_TXT[v]})${mr ? ", mal interpretado" : ""}` };
+}
+
+// ---------- Vistas ----------
+function viewMatrix() {
+  const rows = D.tools.map(tool => ({ head: tool, cells: D.levels.map(l => {
+    const f = ficha(l.label, tool), p = f.pct, c = p === null ? {} : rampColor(p);
+    return { text: p === null ? "—" : p + " %", na: p === null, bg: c.bg, fg: c.fg, mr: f.misread.length,
+      href: `#ficha/${l.label}/${tool}`,
+      aria: `${tool} en ${l.name}: ${p === null ? "sin datos" : p + " % recuperado"}` +
+            (f.misread.length ? `, ${f.misread.length} mal interpretado` : "") + ". Abrir ficha" };
+  }) }));
+  const sum = el("table", { class: "summary" },
+    el("thead", {}, el("tr", {}, ["Nivel", "Binario", "Evaluado", "Recuperado", "Perdido", "Mal interpretado"]
+      .map(h => el("th", { scope: "col" }, h)))),
+    el("tbody", {}, D.levels.map(l => el("tr", {},
+      el("td", {}, el("a", { href: "#nivel/" + l.id }, l.name)), el("td", {}, l.label),
+      ["evaluated", "recovered", "lost", "misread"].map(k => el("td", {}, String(l.summary[k])))))));
+  return [el("h2", {}, "Matriz herramienta × nivel"),
+    el("p", { class: "lead" }, "Porcentaje sobre el máximo posible (2 por objetivo), sin contar " +
+      "los objetivos «na». Cada celda abre su ficha. Mismos datos que analysis/matrix.md."),
+    gridTable("matrix", D.levels.map(levelHead), rows), legendPct(),
+    el("h2", { class: "hide-proj" }, "Recuperado / perdido / mal interpretado por nivel"), sum];
+}
+function targetPicker(cur) {
+  return el("div", { class: "target-pick", role: "navigation", "aria-label": "Objetivos" },
+    D.targets.map(t => el("a", { href: "#objetivo/" + t.id, title: t.desc,
+      "aria-current": t.id === cur ? "page" : null }, t.id)));
+}
+function viewTarget(tid) {
+  const t = D.targets.find(x => x.id === tid) || D.targets[0];
+  const rows = D.tools.map(tool => ({ head: tool, cells: D.levels.map(l =>
+    scoreCell(ficha(l.label, tool), t.id, `#ficha/${l.label}/${tool}/${t.id}`)) }));
+  return [el("h2", {}, `Objetivo ${t.id}: ${t.desc}`),
+    el("p", { class: "lead" }, `Aspecto: ${t.aspect}. Puntaje 2 = ${t.full}.`),
+    targetPicker(t.id), gridTable("score-table", D.levels.map(levelHead), rows), legendScore()];
+}
+function viewLevel(lid) {
+  const l = levelOf(lid) || D.levels[0];
+  const rows = D.tools.map(tool => { const f = ficha(l.label, tool);
+    return { head: `${tool} (${f.pct === null ? "—" : f.pct + " %"})`,
+             cells: D.targets.map(t => scoreCell(f, t.id, `#ficha/${l.label}/${tool}/${t.id}`)) }; });
+  const s = l.summary;
+  return [el("h2", {}, `Nivel ${l.name} · binario ${l.label}`),
+    el("p", { class: "lead" }, `Evaluado ${s.evaluated} · recuperado ${s.recovered} · perdido ${s.lost}` +
+      ` · mal interpretado ${s.misread}. Filas: herramienta (porcentaje); columnas: objetivos T1–T12.`),
+    gridTable("score-table", D.targets.map(t => el("span", { title: t.desc }, t.id)), rows), legendScore()];
+}
+function viewFicha(label, tool, focus) {
+  const f = ficha(label, tool);
+  if (!f) return [el("h2", {}, "Ficha no encontrada"), el("p", {}, el("a", { href: "#matriz" }, "Volver a la matriz"))];
+  const l = levelOf(f.level), li = D.levels.indexOf(l), ti = D.tools.indexOf(tool);
+  const prevL = D.levels[(li + D.levels.length - 1) % D.levels.length], nextL = D.levels[(li + 1) % D.levels.length];
+  const prevT = D.tools[(ti + D.tools.length - 1) % D.tools.length], nextT = D.tools[(ti + 1) % D.tools.length];
+  const pager = el("div", { class: "pager" },
+    el("a", { class: "btn", href: lastList }, "← Volver (Esc)"),
+    el("a", { class: "btn", href: `#ficha/${prevL.label}/${tool}`, id: "prev-level" }, `◀ ${prevL.name}`),
+    el("a", { class: "btn", href: `#ficha/${nextL.label}/${tool}`, id: "next-level" }, `${nextL.name} ▶`),
+    el("a", { class: "btn", href: `#ficha/${label}/${prevT}`, id: "prev-tool" }, `[ ${prevT}`),
+    el("a", { class: "btn", href: `#ficha/${label}/${nextT}`, id: "next-tool" }, `${nextT} ]`));
+  const m = f.meta;
+  const meta = el("dl", { class: "meta" }, [["Nivel", `${l.name} (binario ${label})`],
+    ["Versión", m.tool_version], ["Configuración", m.config], ["Release", m.release],
+    ["SHA-256", m.binary_sha256], ["Orden / tiempo", `${m.order} · ${m.time_min} min`],
+    ["Analista / juez", `${m.analyst} / ${m.scorer}`]].flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]));
+  const targets = el("table", { class: "targets" },
+    el("thead", {}, el("tr", {}, el("th", {}, "Obj."), el("th", {}, "Qué se intenta recuperar"), el("th", {}, "Puntaje"))),
+    el("tbody", {}, D.targets.map(t => { const v = f.scores[t.id], mr = f.misread.includes(t.id);
+      return el("tr", {}, el("td", {}, el("a", { href: `#ficha/${label}/${tool}/${t.id}` }, t.id)),
+        el("td", {}, t.desc, mr ? [" ", el("span", { class: "badge" }, "⚠ mal interpretado")] : null),
+        el("td", { class: "s", style: v === "na" ? "color:#5c5c5c" : null, title: SCORE_TXT[v] }, v)); })));
+  const body = el("div", { class: "body" }); body.innerHTML = f.html;   // HTML escapado en Python
+  const fig = f.img ? el("figure", {}, el("img", { src: f.img.src, alt: f.img.alt }),
+    el("figcaption", {}, `${f.img.alt} (${f.img.path})`)) : null;
+  const out = [el("h2", {}, `${tool} sobre ${l.name} (binario ${label}) · ${f.pct === null ? "—" : f.pct + " %"}`),
+    pager, el("div", { class: "cols" }, el("div", {}, meta, targets), el("div", {}, fig, body))];
+  if (focus) setTimeout(() => { const h = document.getElementById(`${label}-${tool}-${focus.toLowerCase()}`);
+    if (h) h.scrollIntoView({ block: "start" }); }, 0);
+  return out;
+}
+
+// ---------- Enrutado ----------
+function route() {
+  const parts = decodeURIComponent(location.hash.replace(/^#/, "")).split("/");
+  let view, cur = "#" + parts.slice(0, 2).join("/");
+  if (parts[0] === "objetivo") view = viewTarget(parts[1]);
+  else if (parts[0] === "nivel") view = viewLevel(parts[1]);
+  else if (parts[0] === "ficha") view = viewFicha(parts[1], parts[2], parts[3]);
+  else { view = viewMatrix(); cur = "#matriz"; }
+  if (parts[0] !== "ficha") lastList = location.hash || "#matriz";
+  main.replaceChildren(...view);
+  for (const a of document.querySelectorAll("#nav a")) {
+    const h = a.getAttribute("href");
+    const on = h === cur || (h === "#objetivo/T1" && parts[0] === "objetivo");
+    if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  }
+  if (parts[0] !== "ficha" || !parts[3]) window.scrollTo(0, 0);
+  const first = main.querySelector('button[tabindex="0"]');
+  (first || main).focus({ preventScroll: true });
+}
+function toggleProj() {
+  const on = document.documentElement.classList.toggle("proj");
+  document.getElementById("proj").setAttribute("aria-pressed", String(on));
+}
+document.getElementById("nav-levels").append(...D.levels.map(l => el("a", { href: "#nivel/" + l.id }, l.name)));
+document.getElementById("csv-sha").textContent = D.source.matrix_csv_sha256.slice(0, 12);
+document.getElementById("proj").addEventListener("click", toggleProj);
+document.addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const inFicha = location.hash.startsWith("#ficha/");
+  const click = id => { const a = document.getElementById(id); if (a) { e.preventDefault(); go(a.getAttribute("href")); } };
+  if (e.key === "p" || e.key === "P") toggleProj();
+  else if (e.key === "Escape") go(inFicha ? lastList : "#matriz");
+  else if (inFicha && e.key === "ArrowLeft") click("prev-level");
+  else if (inFicha && e.key === "ArrowRight") click("next-level");
+  else if (inFicha && e.key === "[") click("prev-tool");
+  else if (inFicha && e.key === "]") click("next-tool");
+});
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
