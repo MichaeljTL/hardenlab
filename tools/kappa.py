@@ -8,6 +8,7 @@ evaluador independiente con el kit a ciegas (`--kit`).
 Solo biblioteca estándar. Uso:
     python3 tools/kappa.py                       # κ intra-evaluador (segundo-juez.md)
     python3 tools/kappa.py --csv planilla.csv    # κ entre evaluadores
+    python3 tools/kappa.py --csv analysis/segundo-juez-planilla-60.csv  # κ de las 60 fichas
     python3 tools/kappa.py --kit build/kit-juez  # kit a ciegas (muestra de control, 10)
     python3 tools/kappa.py --kit build/kit-60 --all  # kit a ciegas de las 60 fichas
 """

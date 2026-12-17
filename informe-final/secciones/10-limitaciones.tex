@@ -1,33 +1,46 @@
 \section{Limitaciones}\label{sec:limitaciones}
 
-Esta sección declara qué no pudo garantizarse. Se reportan también los procedimientos que no
-dieron el resultado esperado, como pide la consigna.
-
 \subsection{Consistencia del puntaje entre evaluadores}\label{sec:lim-juez}
 
-El mismo integrante analizó los binarios y puntuó las 60 fichas. La consistencia de ese puntaje
-se midió de dos formas sobre la misma muestra de control de 10 fichas (120 celdas,
-Anexo~\ref{anx:kappa}): un re-puntaje a ciegas del propio analista y un puntaje independiente de
-un \textbf{segundo integrante}, también a ciegas del primero y con el mismo rubro y la misma
-verdad de terreno.
+La matriz oficial (Tabla~\ref{tab:matriz}) usa los puntajes del primer evaluador. Para medir
+cuánto depende el puntaje de quién lo asigna, un \textbf{segundo integrante} puntuó de forma independiente las \textbf{60 fichas} (720 celdas),
+a ciegas del primer puntaje y con el mismo rubro y la misma verdad de terreno
+(Anexo~\ref{anx:kappa}). Antes, la estabilidad del rubro se había medido con un re-puntaje a ciegas
+del primer evaluador sobre una muestra de control de 10 fichas.
 
 \begin{resultado}
-κ de Cohen intra-evaluador = 0,953 (116 de 120 celdas). κ de Cohen entre evaluadores = 0,685;
-acuerdo simple de 93 de 120 celdas (77,5\,\%).
+κ de Cohen entre evaluadores = 0,794 sobre las 720 celdas; acuerdo simple de 617 de 720
+(85,7\,\%). κ intra-evaluador = 0,953 en la muestra de control (116 de 120 celdas).
 \end{resultado}
 
-El κ intra mide la \textbf{estabilidad del rubro}; el κ entre evaluadores mide el \textbf{acuerdo
-entre dos personas} y es, como era de esperar, menor. Un valor de 0,685 es un acuerdo
-\emph{substancial} en la escala de Landis y Koch. De las 27 discrepancias, 24 son de un solo
-grado en los dos límites más subjetivos del rubro: \texttt{0} frente a \texttt{na} (13 casos: si
-una herramienta no recuperó un objetivo que podía abordar, o si no podía por naturaleza) y
-\texttt{1} frente a \texttt{2} (11 casos: parcial frente a completo). Solo 3 cruzan la línea entre
-recuperado y perdido, y ninguna cambia una marca \texttt{misread}.
+Un κ de 0,794 es un acuerdo \emph{substancial} en la escala de Landis y Koch, en el borde de
+\emph{casi perfecto} (0,81). Por nivel va de 0,744 (L2) a 0,860 (\Lc{}). Ninguna de las 103
+discrepancias salta de \texttt{0} a \texttt{2}; 30 cruzan la línea entre recuperado y perdido
+(\texttt{0} frente a \texttt{1}). Dos de cada tres (65) se explican por tres criterios del rubro
+aplicados de forma sistemática, no por lecturas distintas de las fichas:
 
-\textbf{Limitación residual.} La matriz completa de 60 fichas la puntuó un único evaluador; el
-contraste independiente cubre solo la muestra de control. El κ de 0,685 indica que el puntaje
-tiene subjetividad genuina, concentrada en esos dos límites, por lo que el porcentaje de una
-herramienta puede moverse algunos puntos; la caída monótona de L0 a \Lc{} se mantiene.
+\begin{itemize}[leftmargin=*]
+  \item \textbf{T12 (protecciones), \texttt{1} frente a \texttt{2}} (33 casos): el segundo
+        evaluador considera completo el reporte de protecciones que el primero dejó en parcial.
+  \item \textbf{T2 (bibliotecas) en binarios estáticos, \texttt{0} frente a \texttt{1}}
+        (16 casos): el segundo evaluador da crédito parcial por identificar libsodium dentro del
+        binario estático, aunque no aparezca como dependencia.
+  \item \textbf{\texttt{0} frente a \texttt{na}} (16 casos): si un objetivo fuera del foco de una
+        herramienta cuenta como perdido o queda fuera del denominador.
+\end{itemize}
+
+El segundo evaluador es más generoso (57 celdas con un puntaje mayor frente a 25 con uno menor),
+así que sus porcentajes son en general algo más altos: de 63\,\% en L0 a 25\,\% en \Lc{}, frente a
+61\,\% y 19\,\% del primero. La \textbf{caída monótona de L0 a \Lc{} se reproduce} con ambos
+puntajes (Tabla~\ref{tab:kappa-nivel}), y \tool{file} y \tool{binwalk} siguen constantes en los
+seis niveles. Lo que \textbf{no} es robusto es el orden fino de las herramientas en un nivel: la
+mediana de la diferencia por celda de la matriz es de 8 puntos y la mayor, de 25. Por ejemplo,
+Ghidra en L0 baja de 79\,\% a 58\,\% con el segundo puntaje.
+
+\textbf{Limitación residual.} Las diferencias entre evaluadores no se discutieron celda por celda
+para fijar un puntaje de consenso; la matriz oficial conserva los puntajes del primer evaluador.
+Las comparaciones entre herramientas de pocos puntos en un mismo nivel deben leerse con esa
+incertidumbre.
 
 \subsection{Criterio provisional en \texttt{F/strings}, objetivo T12}\label{sec:lim-h4}
 
@@ -81,7 +94,7 @@ reproducible de \tool{gdb} (Listado~\ref{lst:bypass}).
         este caso y no deben generalizarse sin más.
   \item \Lc{} usa \texttt{clang -O2} y no la ofuscación de flujo de O-LLVM que preveía el
         diseño.
-  \item Pese al orden alfabético de etiquetas, el aprendizaje acumulado del analista pudo
+  \item Pese al orden alfabético de etiquetas, el aprendizaje acumulado de los analistas pudo
         influir en los binarios analizados al final.
   \item El tiempo máximo por herramienta limita lo que se pudo recuperar; un analista sin ese
         límite podría obtener más en los niveles altos.

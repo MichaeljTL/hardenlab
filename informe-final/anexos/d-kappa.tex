@@ -1,9 +1,78 @@
 \section{Control de consistencia del rubro}\label{anx:kappa}
 
-\subsection*{Muestra re-puntuada}
+El puntaje se contrastó en dos etapas, ambas a ciegas del primer puntaje: primero sobre una
+muestra de control de 10 fichas, y después con una evaluación independiente de las 60 fichas por
+un segundo integrante. Las dos se compararon con el script \texttt{tools/kappa.py}. El acuerdo simple se infla
+cuando abundan los \texttt{0} y los \texttt{na}, por eso se reporta el κ de Cohen.
 
-Se volvió a puntuar una de cada seis fichas: una por nivel y cuatro de herramientas de alto
-valor, cubriendo las tres familias.
+\subsection*{Evaluación independiente de las 60 fichas}
+
+El segundo integrante recibió un kit generado con \texttt{tools/kappa.py -{}-kit <dir> -{}-all}:
+las 60 fichas sin los campos \texttt{scores}, \texttt{misread} ni \texttt{scorer}, sin las notas de
+verificación posteriores, y una planilla en blanco de 720 filas. La planilla completada está en
+\texttt{analysis/segundo-juez-planilla-60.csv}.
+
+\begin{lstlisting}[caption={Salida de tools/kappa.py sobre las 60 fichas}, label=lst:kappa60]
+$ python3 tools/kappa.py --csv analysis/segundo-juez-planilla-60.csv
+κ de Cohen (entre evaluadores): 0.794
+acuerdo simple: 617/720 = 85.7 %
+distribución 1.er juez: {'0': 193, '1': 188, '2': 44, 'na': 295}
+\end{lstlisting}
+
+La distribución del segundo evaluador es \texttt{0}: 173, \texttt{1}: 173, \texttt{2}: 70,
+\texttt{na}: 304. Por nivel, el κ va de 0,744 a 0,860 y la tendencia se reproduce con ambos
+puntajes:
+
+\begin{table}[H]
+\centering
+\small
+\caption{Recuperación por nivel con los puntajes de cada evaluador. Rec.: celdas con 1 o 2
+sobre las evaluadas (sin \texttt{na}); \%: porcentaje sobre el máximo}\label{tab:kappa-nivel}
+\begin{tabular}{cccccc}
+\toprule
+& & \multicolumn{2}{c}{\textbf{1.\textsuperscript{er} evaluador}} &
+\multicolumn{2}{c}{\textbf{2.\textsuperscript{o} evaluador}}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+\textbf{Nivel} & \textbf{κ} & \textbf{Rec.} & \textbf{\%} & \textbf{Rec.} & \textbf{\%}\\
+\midrule
+L0 & 0,746 & 66/73 & 61 & 63/72 & 63\\
+L1 & 0,778 & 45/72 & 40 & 42/68 & 46\\
+L2 & 0,744 & 35/71 & 27 & 38/69 & 34\\
+L3 & 0,788 & 33/71 & 24 & 35/69 & 29\\
+L4 & 0,825 & 28/71 & 21 & 33/69 & 27\\
+\Lc{} & 0,860 & 25/67 & 19 & 32/69 & 25\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Las 103 discrepancias se reparten así:
+
+\begin{table}[H]
+\centering
+\small
+\caption{Discrepancias entre evaluadores en las 60 fichas}\label{tab:discrepancias}
+\begin{tabular}{lcl}
+\toprule
+\textbf{Tipo} & \textbf{Casos} & \textbf{Patrón principal}\\
+\midrule
+\texttt{1} $\leftrightarrow$ \texttt{2} & 52 & T12: 33 casos de \texttt{1} a \texttt{2} (protecciones)\\
+\texttt{0} $\leftrightarrow$ \texttt{1} & 30 & T2 en estáticos (16, \texttt{0} a \texttt{1}); T11 (9, \texttt{1} a \texttt{0})\\
+\texttt{0} $\leftrightarrow$ \texttt{na} & 16 & T8, T10 y T11 en \tool{readelf}, \tool{objdump} y Ghidra\\
+\texttt{1} $\leftrightarrow$ \texttt{na} & 5 & T1 en \tool{ltrace} sobre binarios estáticos (4)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ninguna discrepancia salta de \texttt{0} a \texttt{2}. Por herramienta, el κ más bajo es el de
+Ghidra (0,594), donde se concentran los desacuerdos de profundidad (T1, T3 y T10--T12 en B, y
+T10 entre \texttt{0} y \texttt{na} en los binarios sin símbolos); los más altos son \tool{strace}
+(0,855) y \tool{strings} (0,854). La planilla no incluye marcas \texttt{misread}, de modo que las
+tres de \tool{binwalk} no se contrastaron.
+
+\subsection*{Muestra de control}
+
+Antes de la evaluación completa se re-puntuó una de cada seis fichas: una por nivel y cuatro de
+herramientas de alto valor, cubriendo las tres familias.
 
 \begin{table}[H]
 \centering
@@ -22,43 +91,23 @@ valor, cubriendo las tres familias.
 \end{tabular}
 \end{table}
 
-\subsection*{Resultado}
+El primer evaluador la re-puntuó a ciegas (intra-evaluador) y el segundo integrante la puntuó por primera
+vez con un kit de 10 fichas (entre evaluadores):
 
-La muestra se puntuó dos veces a ciegas y se comparó con \texttt{tools/kappa.py}: el analista la
-re-puntuó (intra-evaluador) y un segundo integrante la puntuó de forma independiente (entre
-evaluadores). El acuerdo simple se infla cuando abundan los 0 y los \texttt{na} (44 y 29 de las
-120 celdas del primer juez), por eso se usa el κ de Cohen.
-
-\begin{lstlisting}[caption={Salida de tools/kappa.py (intra y entre evaluadores)}, label=lst:kappa]
+\begin{lstlisting}[caption={Salida de tools/kappa.py sobre la muestra de control}, label=lst:kappa]
 κ de Cohen (intra-evaluador):  0.953   acuerdo 116/120 = 96.7 %
 κ de Cohen (entre evaluadores): 0.685  acuerdo  93/120 = 77.5 %
 distribución 1.er juez: {'0': 44, '1': 35, '2': 12, 'na': 29}
 \end{lstlisting}
 
-Las 27 discrepancias entre los dos evaluadores se reparten por tipo:
-
-\begin{table}[H]
-\centering
-\small
-\caption{Discrepancias entre evaluadores por tipo}\label{tab:discrepancias}
-\begin{tabular}{lcl}
-\toprule
-\textbf{Tipo} & \textbf{Casos} & \textbf{Eje del desacuerdo}\\
-\midrule
-\texttt{0} $\leftrightarrow$ \texttt{na} & 13 & ¿cuenta el objetivo en el denominador?\\
-\texttt{1} $\leftrightarrow$ \texttt{2} & 11 & parcial frente a completo\\
-Cruza recuperado/perdido & 3 & \texttt{D/ghidra} T2, \texttt{C/strings} T12, \texttt{D/ghidra} T4\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Veinticuatro de las 27 son de un solo grado en esos dos límites del rubro; la única de dos grados
-es \texttt{D/ghidra} T2 (bibliotecas en binario estático: \texttt{0} frente a \texttt{2}). Ninguna
-cambia una marca \texttt{misread}.
+En la evaluación completa, esas mismas 120 celdas alcanzan un acuerdo de 104/120 (κ = 0,815).
+Entre la muestra y la evaluación completa, el segundo integrante cambió 21 de sus 120 puntajes
+(κ consigo mismo = 0,758), coherente con un evaluador que afina su criterio al ver las 60 fichas.
 
 \subsection*{Reproducibilidad}
 
-\texttt{python3 tools/kappa.py -{}-kit <dir>} genera las 10 fichas sin puntajes ni marcas y una
-planilla en blanco. \texttt{python3 tools/kappa.py -{}-csv analysis/segundo-juez-planilla.csv}
-recalcula el κ entre evaluadores a partir de la planilla del segundo integrante, incluida en el
+\texttt{python3 tools/kappa.py -{}-kit <dir> -{}-all} genera el kit de las 60 fichas
+(\texttt{-{}-kit <dir>} sin \texttt{-{}-all}, el de la muestra). \texttt{python3 tools/kappa.py
+-{}-csv analysis/segundo-juez-planilla-60.csv} recalcula el κ de la evaluación completa, y
+\texttt{-{}-csv analysis/segundo-juez-planilla.csv} el de la muestra. Ambas planillas están en el
 repositorio.
