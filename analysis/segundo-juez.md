@@ -72,6 +72,40 @@ distribución 1.er juez: {'0': 44, '1': 35, '2': 12, 'na': 29}
 **Limitación declarada.** Es un κ **intra-evaluador**: mide la estabilidad del rubro aplicado dos
 veces por la misma persona, no el acuerdo entre dos jueces independientes. Para obtener ese
 segundo valor, `python3 tools/kappa.py --kit <dir>` genera un kit a ciegas: las 10 fichas sin
-`scores`, `misread` ni `scorer`, y una planilla CSV en blanco. Cuando otro integrante complete la
-planilla, `python3 tools/kappa.py --csv <planilla>` da el κ entre evaluadores. A la fecha de
-entrega esa evaluación independiente **no se realizó**.
+`scores`, `misread` ni `scorer`, y una planilla CSV en blanco.
+
+**Evaluación independiente (#20).** Un segundo integrante completó esa planilla de forma
+independiente y a ciegas del primer puntaje (incluida como `analysis/segundo-juez-planilla.csv`).
+`python3 tools/kappa.py --csv analysis/segundo-juez-planilla.csv` da el **κ entre evaluadores =
+0,685**, acuerdo simple 93/120 = 77,5 %. De las 27 discrepancias, 24 son de un grado en los
+límites `0`/`na` (13 casos) y `1`/`2` (11 casos); solo 3 cruzan recuperado/perdido (`D/ghidra` T2,
+`C/strings` T12, `D/ghidra` T4) y ninguna cambia un `misread`. Es un acuerdo substancial, menor
+que el κ intra-evaluador, como corresponde al comparar dos personas en vez de una consigo misma.
+
+## Evaluación independiente de las 60 fichas (#20)
+
+El mismo segundo integrante puntuó después las **60 fichas** (720 celdas) con el kit a ciegas
+completo (`python3 tools/kappa.py --kit <dir> --all`). Su planilla está en
+`analysis/segundo-juez-planilla-60.csv`:
+
+```
+$ python3 tools/kappa.py --csv analysis/segundo-juez-planilla-60.csv
+κ de Cohen (entre evaluadores): 0.794
+acuerdo simple: 617/720 = 85.7 %
+distribución 1.er juez: {'0': 193, '1': 188, '2': 44, 'na': 295}
+```
+
+- **103 discrepancias**, ninguna de `0` a `2`: 52 `1`↔`2`, 30 `0`↔`1`, 16 `0`↔`na`, 5 `1`↔`na`.
+- Dos de cada tres (65) siguen tres criterios sistemáticos: T12 `1`→`2` (33), T2 `0`→`1` en
+  binarios estáticos (16) y el límite `0`/`na` (16).
+- El 2.º evaluador es más generoso (57 celdas más altas, 25 más bajas). Su recuperación por
+  nivel es 63/46/34/29/27/25 % (L0→L5′) frente a 61/40/27/24/21/19 % del 1.º: **la caída
+  monótona se reproduce**; `file` y `binwalk` siguen planos.
+- No es robusto el orden fino entre herramientas de un mismo nivel (mediana de diferencia por
+  celda de la matriz: 8 puntos; máximo: 25, p. ej. Ghidra en L0 79 % → 58 %).
+- κ por nivel: 0.746 (L0) a 0.860 (L5′); por herramienta, mínimo Ghidra 0.594, máximo strace 0.855.
+- Sobre las 120 celdas de la muestra, el 2.º evaluador cambió 21 puntajes respecto de su planilla
+  anterior (κ consigo mismo 0.758).
+
+**Decisión.** La matriz oficial conserva los puntajes del 1.er juez; no se fijó un consenso celda
+por celda. Queda como limitación residual en §10.1 del informe.

@@ -6,7 +6,9 @@ La cantidad de información que recuperan las herramientas cae a medida que sube
 protección: de 66 de 73 celdas en L0 a 25 de 67 en \Lc{} (Tabla~\ref{tab:resumen}). La caída no
 es igual para todas: las herramientas de descompilación son las más productivas sin protección
 y las que más pierden (Ghidra, de 79\,\% a 12\,\%), mientras que \tool{file} y \tool{binwalk} se
-mantienen en 50\,\% porque solo describen el binario por fuera (Tabla~\ref{tab:matriz}).
+mantienen en 50\,\% porque solo describen el binario por fuera (Tabla~\ref{tab:matriz}). Con los
+puntajes independientes del segundo evaluador la caída y esa planitud se repiten, aunque el orden
+fino entre herramientas de un mismo nivel cambia (§\ref{sec:lim-juez}).
 
 \subsection{Hallazgos principales}
 
@@ -32,8 +34,10 @@ mantienen en 50\,\% porque solo describen el binario por fuera (Tabla~\ref{tab:m
         verificación.
 \end{enumerate}
 
-Estas conclusiones se basan en los puntajes de un único evaluador, con un rubro estable
-(κ intra-evaluador de 0,953) pero sin contraste independiente (§\ref{sec:lim-juez}).
+Estas conclusiones se basan en los puntajes del primer evaluador sobre las 60 fichas. Un segundo
+integrante puntuó las mismas 720 celdas de forma independiente, con un κ entre evaluadores de
+0,794 (acuerdo substancial), y la tendencia por nivel se reproduce con sus puntajes
+(§\ref{sec:lim-juez}).
 
 \subsection{Recomendaciones defensivas}
 
@@ -45,8 +49,9 @@ demás es disuasión proporcional al valor de lo protegido.
 \subsection{Trabajo futuro}
 
 \begin{itemize}[leftmargin=*]
-  \item Completar la evaluación con un segundo evaluador independiente usando el kit ya
-        preparado (Anexo~\ref{anx:kappa}).
+  \item Discutir las 103 celdas en desacuerdo entre evaluadores y fijar por escrito los tres
+        criterios que las concentran (T12, T2 en estáticos y \texttt{0} frente a \texttt{na}),
+        para obtener una matriz de consenso (Anexo~\ref{anx:kappa}).
   \item Resolver el criterio de T12 en \texttt{F/strings} (§\ref{sec:lim-h4}).
   \item Corregir las debilidades M1--M5 en una versión posterior de SecVault.
   \item Repetir el nivel más alto con ofuscación de flujo real (O-LLVM).

@@ -122,8 +122,9 @@ completa.
 
 Terminado el análisis, se reveló el nivel de cada etiqueta y un juez puntuó los doce objetivos
 de las 60 fichas comparando cada afirmación con el código fuente real (720 celdas en total).
-En este proyecto el juez fue el mismo integrante que hizo el análisis; las consecuencias de esa
-decisión se discuten en la sección~\ref{sec:lim-juez}.
+Para controlar la subjetividad del puntaje, un segundo integrante volvió a puntuar las 60 fichas
+de forma independiente y a ciegas del primer puntaje, y el acuerdo se midió con el κ de Cohen (sección~\ref{sec:lim-juez} y
+Anexo~\ref{anx:kappa}).
 
 La matriz no se editó a mano: el script \texttt{tools/build\_matrix.py} valida cada ficha y
 genera \texttt{analysis/matrix.csv} y \texttt{analysis/matrix.md}. Las tablas de la
